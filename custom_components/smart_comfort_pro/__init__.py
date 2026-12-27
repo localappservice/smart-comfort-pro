@@ -8,6 +8,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.websocket_api import messages as ws_messages
 from homeassistant.const import Platform
 from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers.storage import Store as _ScpmapStore
 
 # Match the schema library of this Core release, even if both are installed.
 if hasattr(ws_messages, "probatio") or "probatio" in type(
@@ -18,13 +19,14 @@ else:
     import voluptuous as vol
 
 from .bridge import Bridge
+from . import native
 
 DOMAIN = "smart_comfort_pro"
 TITLE = "Smart Comfort Pro"
 PANEL = "smart-comfort-pro"
 SCRIPT = "/smart_comfort_pro_static/panel.js"
 # Each release gets a distinct module URL, even with reproducible ZIP timestamps.
-PANEL_VERSION = "1.0.1"
+PANEL_VERSION = "1.0.7"
 PLATFORMS = [Platform.SENSOR]
 ROOM_ACTIONS = frozenset({"window_open", "window_closed"})
 ACTIONS = ROOM_ACTIONS | {"enable", "disable", "sleep", "resume", "reset"}
@@ -62,14 +64,19 @@ async def async_setup_entry(hass, entry):
         require_admin=True,
     )
     try:
+        await hass.async_add_executor_job(native.read_ids)
         await bridge.start()
         component["bridge"] = bridge
         component["entry_id"] = entry.entry_id
-        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        await hass.config_entries.async_forward_entry_setups(entry, _platforms(bridge))
     except BaseException:
         await _stop(hass, bridge)
         raise
     return True
+
+
+def _platforms(bridge):
+    return PLATFORMS
 
 
 async def async_unload_entry(hass, entry):
@@ -77,7 +84,7 @@ async def async_unload_entry(hass, entry):
     component = hass.data[DOMAIN]
     if component.get("entry_id") != entry.entry_id:
         return False
-    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+    if not await hass.config_entries.async_unload_platforms(entry, _platforms(component['bridge'])):
         return False
     await _stop(hass, component["bridge"])
     return True
@@ -158,7 +165,7 @@ async def _save(hass, connection, msg):
 async def _action(hass, connection, msg):
     await _dispatch(hass, connection, msg, "action")
 
-# Smart Comfort Pro 1.0.1 — independent, admin-only floor plan storage.
+# Smart Comfort Pro 1.0.7 — independent, admin-only floor plan storage.
 # This block is also valid when appended to the integration's __init__.py.
 import asyncio as _scpmap_asyncio
 import re as _scpmap_re
@@ -264,8 +271,7 @@ def scpmap_register(hass):
     _scpmap_vol = globals().get("vol")
     if _scpmap_vol is None:
         import voluptuous as _scpmap_vol
-    from homeassistant.components import websocket_api as _scpmap_ws
-    from homeassistant.helpers.storage import Store as _ScpmapStore
+    _scpmap_ws = websocket_api
 
     if hass.data.get(_SCPMAP_KEY) is not None:
         return

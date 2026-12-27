@@ -10,7 +10,9 @@ from . import DOMAIN, PANEL, TITLE
 
 async def async_setup_entry(hass, entry, async_add_entities):
     """Create one stable diagnostic sensor per installation."""
-    async_add_entities([StatusSensor(hass.data[DOMAIN]["bridge"], entry.entry_id)])
+    bridge = hass.data[DOMAIN]["bridge"]
+    entities = [StatusSensor(bridge,entry.entry_id)]
+    async_add_entities(entities)
 
 
 class StatusSensor(SensorEntity):
@@ -54,5 +56,7 @@ class StatusSensor(SensorEntity):
             "sleep": bool(state.get("sleep")),
             "legacy_observing": bool(state.get("legacy_observing")),
             "action_pending": bool(state.get("action_pending")),
+            "unconfirmed_devices": len({n["entity"] for r in state.get("rooms", {}).values()
+                                        for n in r.get("feedback_notices", ())}),
             "rooms_blocked": sum(bool(r.get("blocks")) for r in state.get("rooms", {}).values()),
         }

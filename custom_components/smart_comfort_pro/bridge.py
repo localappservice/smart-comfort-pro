@@ -11,7 +11,7 @@ from homeassistant.helpers.event import async_track_state_change_event, async_tr
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from . import planner, settings
+from . import planner, settings, native
 
 _LOG = logging.getLogger(__name__)
 _ORIGINAL = "smart_climate_comfort"
@@ -168,6 +168,120 @@ def command(config, step, states=None):
     raise ValueError("Comando estraneo alla configurazione Pro")
 
 
+class FeedbackPlanner(planner.Planner):
+    """Keep actuator recovery local. Never replace a live sample or grant a start."""
+    def __init__(self, saved=None):
+        super().__init__(saved)
+        self.started = {}
+        self.retry_after = {}
+        self.interruptions = {}
+        self.forced = set()
+
+    def _defer(self, eid, stamp, timeout):
+        # Repeated contradictory reports from the same actuator get progressively
+        # more time to settle. Ordinary cycles and other devices have no pause.
+        n = self.interruptions.get(eid, 0)
+        self.retry_after[eid] = stamp + timeout * (2 ** min(n, 3))
+        self.interruptions[eid] = min(3, n + 1)
+
+    def confirmed(self, sent, config, now, forced):
+        eid, stamp = sent["entity"], now.timestamp()
+        timeout = config["global"]["feedback_timeout"]
+        if forced:
+            self.started.pop(eid, None)
+            self._defer(eid, stamp, timeout)
+        elif sent["kind"] == "fan_preset":
+            self.started.pop(eid, None)
+            if sent["priority"] > 1:
+                self.started[eid] = (sent["value"], sent["feedback"], stamp)
+        elif sent["kind"] == "cover" and sent["priority"] == 6:
+            self.started[eid] = (sent["value"], eid, stamp)
+
+    def evaluate(self, config, states, now, *args, **kwargs):
+        stamp = now.timestamp()
+        timeout = config["global"]["feedback_timeout"]
+        self.forced.clear()
+        for eid, end in list(self.retry_after.items()):
+            if stamp >= end:
+                del self.retry_after[eid]
+        for eid, (target, fb, since) in list(self.started.items()):
+            if not 0 <= stamp - since < timeout:
+                del self.started[eid]
+                self.interruptions.pop(eid, None)
+                continue
+            if fb == eid or eid not in states:
+                continue
+            room = next((r for r in config["rooms"] if eid in r["fans"]), None)
+            if not room or room["fan_mode"] != "preset_power":
+                continue
+            switch = room["fan_power_switches"][room["fans"].index(eid)]
+            power = planner.binary(states, switch)
+            observed = planner.state(states, fb)
+            if (power is False and planner.feedback(states, fb) is False
+                    and not planner.attr(states, switch, "restored")):
+                del self.started[eid]
+                self._defer(eid, stamp, timeout)
+            elif (power is True and stamp - since < 1 and
+                  planner.attr(states, eid, "preset_mode") == target and
+                  observed in ("off/stopped", target + "/stopped") and
+                  "fan_pending" not in states[eid]):
+                # Split reports may arrive just after the first exact match.
+                # Do not debounce unknown states, loss of power or a third speed.
+                states = dict(states)
+                states[eid] = dict(states[eid], fan_pending=(
+                    room["fan_off"], target, fb, since, since + 1))
+        return super().evaluate(config, states, now, *args, **kwargs)
+
+    def _plan(self, linked, states, now, sleep):
+        stamp = now.timestamp()
+        # A stopped fan waiting for a retry must not veto an unrelated actuator.
+        # Keep the original retry count and never ignore an uncertain stop.
+        stopped = {}
+        for row in linked:
+            c = row["cfg"]
+            if c["fan_mode"] != "preset_power":
+                continue
+            for eid, fb, supply in zip(c["fans"], c["fan_feedback"], c["fan_power_switches"]):
+                retry = self.fan_retries.get(eid)
+                if (retry and retry["value"] != c["fan_off"]
+                        and (retry["count"] >= 3 or stamp < retry["until"])
+                        and planner.binary(states, supply) is False
+                        and planner.fan_preset(states, c, eid, fb) == c["fan_off"]
+                        and not any(planner.attr(states, e, "restored") for e in (eid, fb, supply))):
+                    stopped[eid] = self.fan_retries.pop(eid)
+        try:
+            moves = super()._plan(linked, states, now, sleep)
+        finally:
+            self.fan_retries.update(stopped)
+        allowed = []
+        for move in moves:
+            eid = move["entity"]
+            if (move["kind"] == "cover" and move["priority"] == 0
+                    and eid in self.started and not sleep
+                    and any(not r["thermal"] or r["blocks"] for r in linked)):
+                self.forced.add(eid)
+            if (move["priority"] in (6, 7) and move["kind"] in ("cover", "fan_preset")
+                    and (eid in stopped or eid in self.retry_after)):
+                for row in linked:
+                    c, result = row["cfg"], row["result"]
+                    if eid not in c["covers"] + c["fans"]:
+                        continue
+                    window = eid in c["covers"]
+                    actual = (planner.motor(states, eid) if window else
+                              planner.fan_preset(states, c, eid, move["feedback"]))
+                    result.setdefault("feedback_notices", []).append(
+                        dict(entity=eid, kind=move["kind"], requested=move["value"], observed=actual))
+                    if window:
+                        result["positions"][eid] = actual
+                        if len(c["covers"]) == 1:
+                            result.update(position=actual, state="hold", reason="waiting_feedback")
+                    if "waiting_feedback" not in result["waits"]:
+                        result["waits"].append("waiting_feedback")
+                continue
+            allowed.append(move)
+        return allowed
+
+
 class Bridge:
     def __init__(self, hass, entry):
         self.hass = hass
@@ -180,15 +294,19 @@ class Bridge:
         self.sleep_since = None
         self.transferred_rest = None
         self.pending = self.fault = None
+        self.fan_origin = None
+        self.forced_stop = None
         self.power_sent = None
         self.urgent_until = {}
         self.revision = 0
         self.config = settings.defaults()
-        self.planner = planner.Planner()
+        self.planner = FeedbackPlanner()
         self.snapshot = {}
         self.saved = None
         self.alerts = {}
         self.ids = set()
+        self.native_ids = None
+        self.alert_targets = {}
 
     def subscribe(self, listener):
         self.listeners.add(listener)
@@ -312,7 +430,8 @@ class Bridge:
 
     def _payload(self):
         return dict(config=self.config, revision=self.revision, memory=self.planner.persist(),
-                    sleep_since=self.sleep_since, fault=self.fault, enabled=self.enabled, controller_version="1.0.1")
+                    native_ids=self.native_ids,
+                    sleep_since=self.sleep_since, fault=self.fault, enabled=self.enabled, controller_version="1.0.7")
 
     async def _persist(self):
         current = self._payload()
@@ -327,13 +446,30 @@ class Bridge:
 
     async def start(self):
         previous = await self.store.async_load() or {}
-        self.config = settings.validate(previous.get("config",self.config))
+        previous = native.migrate(previous, self.native_ids, self._legacy())
+        stored = previous.get("config",self.config)
+        self.config = settings.validate(stored)
+        # Private 1.0.1 handoff: keep actual hours and all safety limits.
+        # Apply the requested off-hours policy once, before manual reactivation.
+        if (previous.get("controller_version") == "1.0.1"
+                and self.config["global"].get("handoff_switch")
+                and "dehum_night_only" not in stored["global"]):
+            self.config["global"]["dehum_night_only"] = True
+        # One-time upgrade for this paired installation. Keep inherited values
+        # inherited and never overwrite a later choice at startup.
+        if (previous.get("controller_version") == "1.0.2"
+                and self.config["global"].get("handoff_switch")):
+            self.config["global"]["min_pause"] = 0
+            for room in self.config["rooms"]:
+                if "min_pause" in room:
+                    room["min_pause"] = 0
+            self.config = settings.validate(self.config)
         self.revision = previous.get("revision",0)
-        self.planner = planner.Planner(previous.get("memory"))
+        self.planner = FeedbackPlanner(previous.get("memory"))
         self.sleep_since = previous.get("sleep_since")
         self.fault = previous.get("fault")
         # Paired trials require a fresh, supervised handoff after a reload.
-        self.enabled = bool(previous.get("enabled") is True and previous.get("controller_version") == "1.0.1"
+        self.enabled = bool(previous.get("enabled") is True and previous.get("controller_version") == "1.0.7"
                             and not self.config["global"].get("handoff_switch")
                             and not self._legacy() and not self.fault)
         self.stopped = False
@@ -375,7 +511,10 @@ class Bridge:
                 self.fault = "Controllo sospeso. Verifica i riscontri dei dispositivi"
                 _LOG.error("Smart Comfort Pro stopped (%s)", type(exc).__name__)
                 self.snapshot.update(status="fault",enabled=False,blocks=[self.fault])
-                await self._persist()
+                try:
+                    await self._persist()
+                finally:
+                    self._notify_entities()
 
     def _retired_regulator(self, eid):
         """Only unloaded and explicitly disabled generic hydrostats cease to compete."""
@@ -412,6 +551,7 @@ class Bridge:
             if eid.startswith("climate."):
                 attrs.setdefault("temperature_unit", self.hass.config.units.temperature_unit)
             data[eid] = dict(state=s.state,attributes=attrs,changed=s.last_changed.timestamp(),
+                             updated=getattr(s, "last_updated", s.last_changed).timestamp(),
                              user=bool(s.context.user_id))
         return data
 
@@ -453,19 +593,21 @@ class Bridge:
             return False
         sent, deadline = self.pending
         if planner.matches(sent,states,self.config):
+            self.planner.confirmed(sent, self.config, now, self.forced_stop is sent)
             self.pending = None
             return False
+        since = deadline - self.config["global"]["feedback_timeout"]
         if step and step["priority"] <= 1 and sent["priority"] > 1:
+            if sent["kind"] == "cover" and step["entity"] != sent["entity"]:
+                self.planner.note_unconfirmed(sent, since)
             self.pending = None
             return False
         if now.timestamp() >= deadline:
-            if self.planner.fan_timeout(self.config, sent, now):
-                self.pending = None
-                return True
-            self.fault = "Riscontro scaduto. Verifica i dispositivi prima di riprendere"
-            self.enabled = False
+            if not self.planner.fan_timeout(self.config, sent, now):
+                self.planner.note_unconfirmed(sent, since)
             self.pending = None
-            return False
+            # Discard any proposal evaluated before this observation.
+            return True
         return True
 
     def _may_send(self):
@@ -527,6 +669,22 @@ class Bridge:
     async def _refresh(self, execute, reset=False):
         now = dt_util.now()
         data = self._read()
+        # Resolve deadlines before planning. Never send a candidate derived
+        # from a timed-out actuator, or turn a local failure into a house veto.
+        if self.pending and (now.timestamp() >= self.pending[1] or
+                             planner.matches(self.pending[0], data, self.config)):
+            self._pending(data, now, None)
+        if self.pending and self.enabled and now.timestamp() < self.pending[1]:
+            sent = self.pending[0]
+            if sent["kind"] == "cover" and sent["entity"] in data:
+                data[sent["entity"]]["cover_pending"] = sent["value"]
+            if (sent["kind"] == "fan_preset" and self.fan_origin and
+                    self.fan_origin[0] is sent and sent["entity"] in data):
+                # Metadata lives for this command only. Neither the measured speed
+                # nor the real confirmation and preemption rules are overridden.
+                data[sent["entity"]]["fan_pending"] = (
+                    self.fan_origin[1], sent["value"], sent["feedback"],
+                    self.fan_origin[2], self.pending[1])
         observer = self._observer()
         previous_alarm = observer is not None and observer.settings.emergency is not False
         if previous_alarm:
@@ -549,6 +707,12 @@ class Bridge:
             if "legacy_conflict" not in blocks:
                 blocks.append("legacy_conflict")
         if self.planner.latched:
+            # An alarm cancels the normal queue, not the need to verify a
+            # motor before lifting its shutter. Emergency reductions remain live.
+            if self.pending and self.pending[0]["kind"] == "cover":
+                sent, deadline = self.pending
+                if not planner.matches(sent, data, self.config):
+                    self.planner.note_unconfirmed(sent, deadline - self.config["global"]["feedback_timeout"])
             self.pending = None
             candidate = None
         if not self.planner.latched or not self.enabled or not urgent:
@@ -567,10 +731,22 @@ class Bridge:
                     domain, service, payload = command(self.config, candidate, data)
                     if candidate["kind"] == "vmc_sequence":
                         self.planner.day_air.reselect_until[candidate["entity"]] = now.timestamp()+21600
+                    self.forced_stop = candidate if candidate["entity"] in self.planner.forced else None
+                    self.fan_origin = None
+                    if candidate["kind"] == "fan_preset":
+                        eid = candidate["entity"]
+                        room = next(c for c in self.config["rooms"] if eid in c["fans"])
+                        before = planner.fan_preset(data, room, eid, candidate["feedback"])
+                        if before is not None:
+                            self.fan_origin = (candidate, before, now.timestamp())
                     self.pending = (candidate,now.timestamp()+self.config["global"]["feedback_timeout"])
                     try:
                         await asyncio.wait_for(self._send(domain,service,payload),15)
                         self.planner.summer.selected(candidate, now)
+                    except (TimeoutError, asyncio.TimeoutError):
+                        if not self.planner.fan_timeout(self.config, candidate, dt_util.now()):
+                            self.planner.note_unconfirmed(candidate, now.timestamp())
+                        self.pending = None
                     except Exception:
                         if not self.planner.fan_timeout(self.config, candidate, dt_util.now()):
                             raise
@@ -600,8 +776,14 @@ class Bridge:
                              action_pending=bool(candidate or urgent or self.pending),
                              status=status, updated=now.isoformat(), schema=settings.schema())
         await self._persist()
+        self._notify_entities()
+
+    def _notify_entities(self):
         for listener in tuple(self.listeners):
-            listener()
+            try:
+                listener()
+            except Exception:
+                _LOG.exception("Aggiornamento entità Pro non riuscito")
 
     def _notify_local(self, result):
         # Local events only. An owner may subscribe with their own notification automation.
@@ -621,13 +803,14 @@ class Bridge:
 
     async def _save_config(self, config):
         """Under the request lock, replace subscriptions only after a successful save."""
+        native.check_config(config, self.native_ids)
         ids = settings.entity_ids(config)
         dryers = {eid for room in config["rooms"] for eid in room["dehumidifiers"]}
         if _dryer_conflict(config, self._read(dryers)):
             raise ValueError(_WRONG_DRYER)
         memory = self.planner.persist()
         memory["report"] = {}
-        candidate = planner.Planner(memory)
+        candidate = FeedbackPlanner(memory)
         previous = (self.config, self.planner, self.ids, self.snapshot, self.revision)
         last_saved = self.saved
         self.config, self.planner, self.ids = config, candidate, ids
