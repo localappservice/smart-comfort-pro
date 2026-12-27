@@ -574,6 +574,9 @@ class Cartina extends HTMLElement {
   legendHTML(tiles){
     const t=this.t;
     const tags=[["good",t("In obiettivo","On target")],["alert",t("Fuori obiettivo","Off target")],["fault",t("Blocco","Blocked")],["neutral",t("Da verificare","Check status")]];
+    const waitOnly=tiles.filter(tile=>this.status(tile).tone==="neutral")
+      .every(tile=>!this.offline && byId(this.rooms,tile.room) && this.panel.compressorWait?.(this.summary[tile.room]));
+    if(waitOnly) tags.find(([tone])=>tone==="neutral")[1]=t("Tempi di protezione","Protection timers");
     const tones=new Set(tiles.map(r=>this.status(r).tone));
     return tags.filter(([tone])=>tones.has(tone)).map(([tone,name])=>`<span class="tag ${tone}"><i></i>${name}</span>`).join("");
   }
@@ -683,9 +686,10 @@ class Cartina extends HTMLElement {
   }
   detailContent(){
     const t=this.t,r=this.tile,summary=this.summary[r.room],state=this.status(r);
+    const wait=this.panel.compressorText?.(summary);
     const problems=summary?.blocks?.map(x=>this.panel.msg?this.panel.msg(x):x).filter(Boolean);
     return `<div class="line"><span class="tag ${state.tone}"><i></i>${esc(state.text)}</span>${r.room?esc(byId(this.rooms,r.room)?.name||""):""}</div>
-    ${problems?.length?`<p class="error">${esc(problems.join(" · "))}</p>`:""}
+    ${wait?`<p>${esc(wait)}</p>`:problems?.length?`<p class="error">${esc(problems.join(" · "))}</p>`:""}
     <div class="detailData">${r.sensors.map(s=>this.readingHTML(r,s,true)).join("")||t("Nessun indicatore","No readings")}</div>`;
   }
   modal(){
@@ -1230,8 +1234,8 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
     handoffNotice() {
       const d=this.data;
       if(!d?.config?.global?.handoff_switch||d.legacy_observing!==true||d.blocks?.includes("legacy_conflict"))return "";
-      return `<aside class="notice">${this.tr("Smart Comfort originale rilevato. Interruttore spento e modalità di osservazione confermata. Pro verifica entrambe le condizioni prima di inviare comandi.",
-        "Original Smart Comfort detected. Its switch is off and observation mode is confirmed. Pro checks both conditions before sending commands.")}</aside>`;
+      return `<aside class="notice">${this.tr("Smart Comfort originale è in sola osservazione. Il suo interruttore di controllo è spento.",
+        "Original Smart Comfort is monitoring only. Its control switch is off.")}</aside>`;
     }
     blockers(blocks) {
       if(!Array.isArray(blocks)||!blocks.length) return "";
@@ -1251,7 +1255,7 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
         ${count && d.enabled?b(d.sleep?"resume":"sleep",d.sleep?t("Riprendi","Resume"):t("Riposo","Rest"),{ico:d.sleep?"play":"weather-night",disabled:this.connectionError}):""}
         ${count?b("new",t("Aggiungi stanza","Add room"),{ico:"plus",kind:"primary",disabled:d.enabled||this.connectionError}):""}</div>`;
       return `<div class="bar intro"><div><h2>${t("Le tue stanze","Your rooms")}</h2><p class="sub">${sub}</p></div>${actions}</div>
-        <div class="section">${this.blockers(d.blocks)}${this.handoffNotice()}</div>
+        <div class="section">${this.blockers(d.blocks)}${d.enabled ? "" : this.handoffNotice()}</div>
         ${count?`<section class="rooms">${rooms.map(r=>this.room(r,d.rooms?.[r.id]||{})).join("")}</section>`
         :`<div class="card empty"><span class="mark">${icon("home-outline")}</span><h3>${t("Aggiungi la prima stanza","Add your first room")}</h3>
           <p>${t("Basta il nome della stanza. Aggiungi i sensori e i dispositivi che hai già.","Start with a room name. Add the sensors and devices you already have.")}</p>
@@ -1264,12 +1268,59 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       const d=this.data,t=this.tr.bind(this);
       return this.button(d.enabled?"disable":"enable",d.enabled?t("Passa in osservazione","Switch to monitoring"):t("Attiva controllo","Enable control"),{ico:"power-standby",disabled:this.connectionError||(!d.enabled&&(!d.config.rooms.length||d.blocks?.includes("legacy_conflict")))});
     }
+    compressorWait(r) {
+      // Only a single, recognised duration limit may use the waiting treatment.
+      const d=this.data;
+      if(!d || this.connectionError || this.hass?.connected===false || d.blocks?.length ||
+         ["fault","blocked","emergency"].includes(d.status) ||
+         ["fault","blocked","emergency"].includes(r?.state) || r?.blocks?.length ||
+         !Array.isArray(r?.waits) || r.waits.length!==1) return "";
+      const code=r.waits[0];
+      return code==="minimum_off" || code==="minimum_on" ? code : "";
+    }
+    compressorText(r) {
+      const code=this.compressorWait(r);
+      if(!code) return "";
+      const base=this.msg(code), n=r.wait_minutes;
+      return this.data.enabled && !this.data.sleep && Number.isInteger(n) && n>0
+        ? base+this.tr(" · circa "," · about ")+n+" min" : base;
+    }
+    roomNotice(r) {
+      const code=this.compressorWait(r);
+      if(!code) return this.blockers(r?.blocks);
+      const off=code==="minimum_off";
+      const note=off?this.tr("La pausa protegge il compressore. Al termine Pro verifica di nuovo se serve deumidificare.",
+        "The pause protects the compressor. Pro checks humidity demand again when the pause ends."):
+        this.tr("Il deumidificatore sta completando il ciclo minimo. Le protezioni restano attive.",
+        "The dehumidifier is completing its minimum run time. Safety checks remain active.");
+      return `<aside class="notice"><strong>${esc(this.compressorText(r))}</strong><p>${note}</p></aside>`;
+    }
+    feedbackNotices(room) {
+      if(!Array.isArray(room?.feedback_notices)) return "";
+      const t=this.tr.bind(this);
+      const value=(v,kind)=>{
+        if(validNumber(v)) return this.number(v,2)+(kind==="cover"?" %":kind==="ac_cool"?" °C":"");
+        if(typeof v==="boolean") return v?t("acceso","on"):t("spento","off");
+        return typeof v==="string" && v.trim()?v:t("non disponibile","unavailable");
+      };
+      const lines=room.feedback_notices.filter(n=>typeof n?.entity==="string" && n.entity).map(n=>
+        `<div><strong>${esc(this.entityName(n.entity))}</strong><br>${t("Richiesto","Requested")} ${esc(value(n.requested,n.kind))} · ${t("Rilevato","Reported")} ${esc(value(n.observed,n.kind))}</div>`);
+      if(!lines.length) return "";
+      return `<aside class="notice alert" style="overflow-wrap:anywhere">
+        ${t("Conferma mancante","Missing confirmation")}
+        ${lines.join("")}
+        <small>${t("Gli altri dispositivi possono proseguire se le protezioni lo consentono.","Other devices can continue when safety checks allow.")}</small>
+      </aside>`;
+    }
     roomResult(r={}) {
       const metrics=[r.humidity,r.absolute,r.co2].filter(v=>v && !["not_configured","disabled","ignored","inactive"].includes(v.status));
       const reached=metrics.filter(v=>v.status==="reached").length;
       const lost=!metrics.length || metrics.some(v=>!["reached","above"].includes(v.status));
       const blocked=r.blocks?.length || ["emergency","fault","blocked"].includes(r.state);
       const success=!lost && reached===metrics.length;
+      const timer=this.compressorWait(r);
+      if(timer) return {success,reached,active:metrics.length,tone:"neutral",
+        label:timer==="minimum_off"?this.tr("In attesa","Waiting"):this.tr("Ciclo minimo","Minimum run")};
       return {success,reached,active:metrics.length,tone:blocked?"fault":success?"good":lost?"neutral":"alert",
         label:blocked?this.tr("Blocco","Blocked"):!metrics.length?this.tr("Senza obiettivi","No targets"):lost?this.tr("Dati incompleti","Missing data")
         :success?this.tr("In obiettivo","On target"):this.tr(`${reached}/${metrics.length} raggiunti`,`${reached}/${metrics.length} met`)};
@@ -1289,7 +1340,7 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       const temperature=[validNumber(r.temperature)?this.number(r.temperature)+" °C":room.temperature_sensor?t("Sonda non disponibile","Probe unavailable"):"",
                          validNumber(r.setpoint)?t("Set","Set")+" "+this.number(r.setpoint)+"°":""].filter(Boolean).join(" · ");
       const reason=this.msg(this.english && r.reason_code ? r.reason_code : r.reason || r.reason_code);
-      const detail=r.blocks?.length ? r.blocks.map(m=>this.msg(m)).join(" · ") : reason;
+      const detail=this.compressorText(r) || (r.blocks?.length ? r.blocks.map(m=>this.msg(m)).join(" · ") : reason);
       return `<article class="card room">
         <div class="heading"><div class="line"><span class="mark">${icon(roomIcon(room.name))}</span>
           <div><h3>${esc(room.name)}</h3>${temperature?`<small>${esc(temperature)}</small>`:""}</div></div>
@@ -1301,6 +1352,7 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
           ${detail?`<small class="hint">${esc(detail)}</small>`:""}</div>
           ${b("edit",t("Configura","Configure"),{key:room.id,kind:"plain tight",ico:"pencil-outline",extra:`aria-label="${esc(t("Configura ","Configure ")+room.name)}"`})}
         </div>
+        ${this.feedbackNotices(r)}
         ${r.tank_diagnostic==="low_yield"?`<p class="notice alert">${esc(this.msg("tank_low_yield"))}</p>`:""}
         ${room.window_type==="manual_unmonitored"?`<div class="manual">
           <small>${t("Finestra manuale","Manual window")} · ${r.window_active===true?t("aperta","open"):r.window_active===false?t("chiusa","closed"):t("da verificare","unconfirmed")}</small>
@@ -1341,7 +1393,8 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
         const m=d.rooms?.[room.id]||{};
         const value=(n,unit)=>validNumber(n)?this.number(n)+" "+unit:"—";
         return `<article class="card"><h3>${esc(room.name)}</h3><p>${esc(this.msg(m.state))} · ${esc(this.msg((this.english?m.reason_code:null)||m.reason||m.reason_code))}</p>
-          ${this.blockers(m.blocks)}
+          ${this.roomNotice(m)}
+          ${this.feedbackNotices(m)}
           ${m.summer_status?`<p>${t("Coordinamento estivo","Summer coordination")} · ${esc(this.msg("summerstate_"+m.summer_status))}</p>`:""}
           ${room.vmc_profile==="paired"?`<p>${t("VMC condivisa","Shared ventilation")} · ${room.vmc_spike?t("Stanza di riferimento per l’estrazione","Reference room for extraction"):t("Seconda stanza","Second room")}</p>`:""}
           ${room.dehumidifiers?.length?`<p>${t("Igrostato Pro","Pro hygrostat")} · ${(room.hygrostat??d.config.global.hygrostat)?t("Abilitato","Enabled"):t("Disabilitato","Disabled")}</p>`:""}
@@ -1574,6 +1627,8 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
     visible(f) {
       const x=this.editor.target;
       if(f.key==="protected_rain") return x.window_type==="motorized";
+      if(f.key==="velux_flap")return x.window_type==="motorized"&&!!x.protected_rain;
+      if(f.key==="velux_dry_minutes")return this.veluxActive(x);
       if(["covers","shutters"].includes(f.key)) return x.window_type==="motorized" || x[f.key]?.length;
       if(f.key==="contacts") return ["manual_contact","motorized"].includes(x.window_type)||x.contacts?.length;
       if(f.key==="vmc_profile")return !!x.vmc_selector||x.vmc_profile==="paired";
@@ -1598,8 +1653,14 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       return true;
     }
     entityName(id) {return this.hass?.states?.[id]?.attributes?.friendly_name || id;}
+    veluxActive(room) {
+      return room?.window_type==="motorized"&&room.protected_rain===true&&room.velux_flap===true;
+    }
     field(f) {
       const e=this.editor, key=f.key, t=this.tr.bind(this),b=this.button.bind(this);
+      if(key==="rain_position" && !this.veluxActive(e.target))f={...f,max:15,
+        hint:"Con pioggia il ricambio protetto è limitato al 15%.",
+        hint_en:"Sheltered ventilation in rain is limited to 15%."};
       const inherited=f.inherit&&!given(e.target[key]);
       const value=inherited?e.config.global[key]:(e.target[key]??f.default);
       const id="field-"+key,hint=this.fieldText(f,"hint");
@@ -1686,11 +1747,20 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
           e.target[paired]=retained;
         }
       }
+      const pairingChanged=["covers","shutters"].includes(key)&&JSON.stringify(e.target[key])!==JSON.stringify(val);
+      const hadFlap=this.veluxActive(e.target);
       if(val===undefined) delete e.target[key]; else e.target[key]=val;
       if(key==="covers")this.trimLimits(e.target);
       if(["fans","covers","dehumidifiers","vmc_selector"].includes(key))this.trimGoals(e.target);
       if(key==="fans"&&!val?.length)e.target.fan_mode="power";
       if(key==="window_type" && val!=="motorized") e.target.protected_rain=false;
+      // Changing the hardware invalidates the operator's previous compatibility check.
+      if(hadFlap&&pairingChanged)e.target.protected_rain=false;
+      if(hadFlap&&!this.veluxActive(e.target)){
+        e.target.velux_flap=false;
+        e.target.velux_dry_minutes=e.fields.find(f=>f.key==="velux_dry_minutes")?.default??120;
+        if(e.target.rain_position>15)delete e.target.rain_position;
+      }
       e.dirty=true;
       const save=this.shadowRoot.querySelector('[data-action="save"]'); if(save)save.disabled=false;
       const cancel=this.shadowRoot.querySelector('[data-action="cancel"]'); if(cancel)cancel.textContent=this.tr("Annulla","Cancel");
@@ -1848,6 +1918,10 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       for(const r of room?[room]:cfg.rooms) {
         this.trimLimits(r);
         const value=k=>r[k]??cfg.global[k];
+        if(this.veluxActive(r)){
+          if(value("rest_position")!==7)return fail(field("rest_position"),r.name+" · "+t("Per lo sportello VELUX imposta il riposo al 7%.","Set the VELUX flap resting position to 7%."));
+          if(value("rain_position")<7)return fail(field("rain_position"),r.name+" · "+t("Per lo sportello VELUX scegli un limite pioggia di almeno il 7%.","The VELUX flap requires a rain limit of at least 7%."));
+        }else if(value("rain_position")>15)return fail(field("rain_position"),r.name+" · "+t("Il limite pioggia massimo è 15%.","The maximum rain limit is 15%."));
         for(const [id,pair] of Object.entries(r.window_limits||{})){
           if(!has(pair,"min_position"))pair.min_position=value("min_position");
           if(!has(pair,"max_position"))pair.max_position=value("max_position");
