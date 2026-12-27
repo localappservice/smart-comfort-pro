@@ -1,3 +1,915 @@
+;(() => {
+'use strict';
+const mapCSS=":host{--text:#122e37;--muted:#60717b;--stroke:#dbe4e6;--bg:#fff;--soft:#f3f7f8;--green:#006f63;--base:#f3f7f6;--hover:#e6f4f0;--accent:#007d6c;--red:#af3746;--amber:#b45c0e;--gap:8px;display:block;color:var(--text);font:400 14px/1.42 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Arial,sans-serif;letter-spacing:normal;container:scp / inline-size;color-scheme:light}\n:host([dark]){--text:#ecf5f4;--muted:#a1b6bb;--stroke:#374a52;--bg:#19282e;--base:#101e24;--soft:#20363c;--green:#67d8c6;--hover:#1b4848;--accent:#007863;--red:#ff9395;--amber:#ffbd69;color-scheme:dark}\n*{box-sizing:border-box}button,input,select{font:inherit;color:inherit}button{border:1px solid var(--stroke);border-radius:10px;padding:9px 13px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:var(--bg);font-weight:600;line-height:1.26;white-space:nowrap;transition:background .12s,border-color .12s}button:disabled{opacity:.42;cursor:default}button:hover:enabled{background:var(--soft);border-color:var(--green)}button.primary{color:#fff;background:var(--accent);border:1px solid var(--accent);box-shadow:0 2px 4px #0e4b4512;padding:11px 17px}button.primary:hover:enabled{background:#005e54;color:#fff}\nbutton.soft,button.soft:hover:enabled{color:var(--green);background:var(--hover);border-color:transparent}.flat{background:transparent;border-color:transparent;color:var(--muted);padding:8px}.flat:hover:enabled{border-color:transparent;background:var(--soft);color:var(--green)}.danger{color:var(--red)}button.icon-only{padding:7px;min-width:36px}.wide{width:100%;margin-top:8px}.flat.wide{font-size:13px}.tools,.line,.headline,.bar,.titleline,.levels,.floor-name,.legend,footer,.bottom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}\nsvg{display:block;flex-shrink:0}button:focus-visible,input:focus-visible,select:focus-visible,.tile:focus-visible,.custom:focus-within{outline:3px solid #24a98c;outline-offset:2px}\nh2,h3,h4,p{margin:0}h2{font-size:clamp(23px,3cqw,31px);letter-spacing:-.043em;font-weight:700;line-height:1.2}h3{font-size:18px;font-weight:650;letter-spacing:-.02em}h4{font-size:14px}.frame{padding:26px 0 34px}.headline,.bar,.line,footer{justify-content:space-between}.headline{margin-bottom:23px}.headline .sub{color:var(--muted);margin-top:6px;font-size:14px}.titleline{gap:14px}em{font-style:normal;padding:0 3px}.tools{gap:6px}.bar{margin-bottom:13px}.levels{gap:4px;max-width:100%}.levels button{max-width:220px}.levels span,.floor-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.floor-name{font-weight:650;color:var(--text);font-size:17px}.floor-name svg{color:var(--green)}\n.viewpick,.levels:has(button){border-radius:11px;padding:3px;background:var(--soft);border:1px solid var(--stroke);display:inline-flex}.levels button,.viewpick button{font-size:13px;min-height:32px;padding:7px 12px;border-radius:8px}.viewpick .current,.levels .current,.viewpick .current:hover:enabled,.levels .current:hover:enabled{background:var(--bg);box-shadow:0 1px 5px #152b3c18;color:var(--green);border-color:var(--stroke)}.viewpick svg{width:16px;height:16px}\n.tag{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;line-height:1.4;font-weight:550;white-space:nowrap}.tag i{display:inline-block;width:7px;height:7px;border-radius:100%;background:currentColor;flex:none}.tag.good,.good{color:var(--green)}.tag.alert{color:var(--amber)}.tag.fault,.fault{color:var(--red)}.tag.free i{background:transparent;border:1px solid var(--muted)}#connection .tag{background:color-mix(in srgb,currentColor 8%,var(--bg));border-radius:30px;padding:5px 10px}\n.workspace{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px}.edit .workspace{grid-template-columns:minmax(0,1fr) 316px}.level>h3{display:flex;align-items:center;gap:8px;margin:15px 0 9px}.level+.level{margin-top:20px}.scroll{border:1px solid var(--stroke);border-radius:18px;overflow:auto;background-color:var(--bg);padding:10px;box-shadow:0 2px 6px #082a3610}.board{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-template-rows:repeat(var(--rows),28px);gap:var(--gap);position:relative;min-width:810px}.board.editable{min-width:740px;background:radial-gradient(circle,color-mix(in srgb,var(--muted) 32%,transparent) 1px,transparent 1.2px);background-size:calc((100% + var(--gap))/24) 36px;background-position:-4px -4px}.board.list{min-width:0;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));grid-template-rows:none;grid-auto-rows:auto;gap:10px}.list .tile{grid-area:auto!important;min-height:170px}\n.tile{border:1px solid color-mix(in srgb,var(--color) 32%,var(--bg));border-radius:11px;isolation:isolate;position:relative;background:color-mix(in srgb,var(--color) 8%,var(--bg));overflow:hidden;padding:15px 16px;cursor:pointer;min-width:0;transition:border-color .15s,background-color .15s;container:tile / size}\n:host([dark]) .tile{background:color-mix(in srgb,var(--color) 14%,var(--bg));border-color:color-mix(in srgb,var(--color) 50%,var(--bg))}\n.list .tile{container-type:inline-size}\n.tile:hover{border-color:var(--color);background:color-mix(in srgb,var(--color) 11%,var(--bg))}\n.tile.selected{border-color:var(--green);outline:2px solid var(--green);outline-offset:1px}\n.tile.dragged{opacity:.93;z-index:5;box-shadow:0 5px 15px #1c344c28;outline:2px solid var(--green)}.tile.collision{background:color-mix(in srgb,var(--red) 15%,var(--bg));outline-color:var(--red)}\n.tile-top{display:flex;align-items:center;gap:11px;position:relative;margin-bottom:14px;min-width:0}\n.editable .tile-top{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}\n.tile-top>svg{margin-left:auto;color:var(--muted);opacity:.68}\n.symbol{width:37px;height:37px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--color) 13%,var(--bg));color:color-mix(in srgb,var(--color) 80%,var(--text));border-radius:11px}\n:host([dark]) .symbol{color:color-mix(in srgb,var(--color) 52%,white)}\n.tile-heading{min-width:0;flex:1}\n.tile-heading strong{display:block;font-size:18px;font-weight:650;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.27}\n.tile-heading .tag{display:flex;gap:5px;margin-top:3px;line-height:15px;font-size:12px}\n.drawing{position:absolute;width:37%;max-width:215px;height:66%;bottom:6%;right:3.5%;display:grid;place-items:center;z-index:-1;pointer-events:none;color:var(--color);opacity:.47}\n:host([dark]) .drawing{color:color-mix(in srgb,var(--color),white 38%);opacity:.6}\n.drawing svg{max-width:100%;max-height:100%}\n.readings{display:grid;gap:0;position:relative;width:59%;min-width:176px;max-width:275px}\n.reading{min-width:0;display:grid;align-items:center;grid-template-columns:16px minmax(0,1fr) auto;column-gap:7px;min-height:26px;font-size:13px;line-height:1.28;color:color-mix(in srgb,var(--muted) 65%,var(--text));font-weight:480}\n.reading svg{color:color-mix(in srgb,var(--color,var(--green)) 72%,var(--text))}.cap{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reading b{font-size:14px;text-align:right;font-weight:620;letter-spacing:-.017em;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px;font-variant-numeric:tabular-nums}.reading small{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:0}.reading.missing b,.emptyhint{color:var(--muted);font-size:13px}.readings .reading+.reading{border-top:1px solid color-mix(in srgb,var(--color) 11%,transparent)}\n.resizer{position:absolute;bottom:0;right:0;display:flex;align-items:end;justify-content:end;width:32px;height:32px;padding:4px;cursor:nwse-resize;touch-action:none;user-select:none;color:var(--green)}\n.extra{position:absolute;right:10px;bottom:9px;background:var(--bg);color:var(--muted);font-weight:600;font-size:12px;padding:2px 6px;border-radius:7px}.editable .extra{right:25px;bottom:8px}\nfooter{padding:13px 3px;color:var(--muted);font-size:12px}footer>span{display:flex;align-items:center;gap:5px}.legend{gap:15px}\n@container tile (min-width:375px){.readings{width:54%}.drawing{width:40%}.tile-heading strong{font-size:19px}}\n@container tile (max-width:315px){.reading,.reading b{font-size:13px}.reading small{font-size:11px}.readings{min-width:min(164px,100%);width:65%}.drawing{width:30%;right:2%}.tile-heading strong{font-size:16px}.tile-top{gap:8px}}\n@container tile (max-width:255px){.drawing{display:none}.readings{width:100%;min-width:0}.tile-top{margin-bottom:8px}.symbol{width:31px;height:31px;border-radius:9px}.reading b{max-width:100px}.tile-heading .tag{font-size:11px}}\n@container tile (max-height:140px){.drawing{display:none}.readings{width:100%;max-width:unset}.tile-top{margin-bottom:6px}.reading{min-height:23px}.tile-heading strong{font-size:15px}}\naside,dialog{background:var(--bg);border:1px solid var(--stroke);border-radius:16px;padding:17px;box-shadow:0 2px 6px #082a3608;color:var(--text);min-width:0;overscroll-behavior:contain}\naside{position:sticky;top:8px;max-height:min(810px,calc(100dvh - 45px));overflow:auto;scrollbar-width:thin}p,.caption,.field,.sizes label{font-size:13px;color:var(--muted);line-height:1.45}p{margin:8px 0 15px}.field,.caption,.sizes label{display:block;font-weight:580;margin:12px 0 6px}\naside .line{flex-wrap:nowrap;gap:4px}.line button{font-size:13px}.caption{margin-bottom:8px}.field input,.field select,.sizes input,.row input,.search{appearance:auto;display:block;min-width:0;width:100%;border:1px solid var(--stroke);border-radius:8px;background:var(--bg);color:var(--text);padding:8px 9px;min-height:37px;font-size:14px;font-weight:450;margin-top:4px}\n.sizes{display:grid;grid-template-columns:1.45fr 1.2fr 1fr 1fr;gap:6px}.sizes label{font-size:12px;min-width:0}.sizes input{padding:6px}.line h4{white-space:nowrap}.swatches,.choices{display:flex;align-items:center;justify-content:space-between;gap:6px}\n.swatches button,.custom{background:var(--swatch);color:white;position:relative;width:27px;height:27px;padding:0;border-radius:50%;border:0;min-height:auto;cursor:pointer;overflow:hidden}.swatches button:hover:enabled{background-color:var(--swatch);outline:1px solid var(--text);outline-offset:2px}.swatches button[aria-pressed=true]{outline:2px solid var(--swatch);outline-offset:2px}.custom{background:conic-gradient(purple,blue,teal,yellow,red,purple)}.custom input{opacity:0;cursor:pointer;height:100%;width:100%}\n.choices{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.choices .icon-only{min-width:0}.row,.roomlist button,.search{display:flex;align-items:center;gap:6px}.row input{margin:0;font-size:13px;padding:6px;min-height:33px}.row input::placeholder{opacity:1;color:var(--muted)}.row .icon-only{min-width:25px;min-height:32px;padding:2px}.row>svg{color:var(--green)}.rows,.roomlist{display:grid;gap:6px}\nhr{border:none;border-top:1px solid var(--stroke);margin:14px 0 10px}.roomlist{margin:12px 0}.roomlist button{justify-content:start;padding:10px;gap:9px;text-align:left;white-space:normal;max-width:100%;min-width:0}.roomlist button span{flex:1;min-width:0;overflow-wrap:anywhere}.roomlist button small{display:block;font-weight:400;color:var(--muted);margin-top:2px}.roomlist button b{font-size:12px;font-weight:550;max-width:70px;overflow-wrap:anywhere}.roomlist button>svg{color:var(--green)}.roomlist button[aria-pressed=true]{background:var(--hover);border-color:var(--green)}\n.search{margin-top:16px}.search input{border:none;outline:0;flex:1;min-width:0;background:transparent}.search:focus-within{border-color:var(--green)}\n.empty{border:1px dashed var(--stroke);background:var(--bg);border-radius:16px;display:flex;align-items:center;flex-direction:column;text-align:center;padding:47px 16px}.empty>svg{color:var(--green);margin-bottom:14px}\ndialog{width:min(440px,calc(100vw - 28px));max-height:86dvh;box-shadow:0 25px 90px #0b1c3730;padding:22px;overscroll-behavior:contain}\ndialog::backdrop{background:#0b243d55;backdrop-filter:blur(3px)}dialog .line{margin-bottom:14px;flex-wrap:nowrap}dialog h3{overflow-wrap:anywhere}.bottom{justify-content:flex-end;margin-top:18px}.bottom:empty{margin-top:0}\n.detailData .reading{border-top:1px solid var(--stroke);padding:10px 0;font-size:14px}.detailData b,.detailData .cap{white-space:normal;overflow-wrap:anywhere}.detailData .target{grid-column:2/4;font-size:12px;color:var(--muted);margin-top:3px}.detailData .target.good{color:var(--green)}\n.error{border:1px solid var(--stroke);padding:12px;border-radius:10px;color:var(--red);margin:10px 0}.error button{margin-left:10px}#toast:not([hidden]){position:fixed;bottom:24px;z-index:10;left:50%;transform:translateX(-50%);border-radius:10px;color:white;background:#123d38;padding:12px 18px;font-weight:500;box-shadow:0 5px 19px #05272026}#toast.bad{background:#913640}\n@container scp (max-width:1060px){.edit .workspace{grid-template-columns:minmax(0,1fr) 290px}.edit aside{padding:13px}.editable .tile{padding:12px}.edit .board{min-width:704px}}\n@container scp (max-width:920px){.edit .workspace{grid-template-columns:minmax(0,1fr)}aside{position:relative;top:0;max-height:none}.edit .board{min-width:770px}.edit .canvas .scroll{max-height:60dvh}.tile{padding:12px}.sizes{grid-template-columns:repeat(4,1fr)}.swatches{justify-content:start;gap:13px}.headline,.bar{gap:12px}.edit .bar{flex-wrap:wrap}.tools{flex-wrap:wrap}}\n@container scp (max-width:640px){.frame{padding:15px 0}.titleline{gap:8px}.headline{margin-bottom:17px}.headline .sub{font-size:13px}.headline button.primary{font-size:13px;padding:10px 12px}.levels{max-width:100%;flex-wrap:nowrap;overflow:auto}.bar .tools{flex-wrap:wrap;justify-content:start}.tools .flat{padding:6px}.levels button,.viewpick button{font-size:12px;padding:7px 10px}.scroll{padding:7px;border-radius:12px}.board.list{gap:8px;grid-template-columns:1fr}.tile:not(.editable .tile){padding:15px}.tag{font-size:11px}aside{padding:14px}.swatches{justify-content:space-between;gap:4px}input,select,.field input,.field select,.sizes input,.row input{font-size:16px}.roomlist button{padding:9px}.headline .tools{width:100%;justify-content:space-between}.headline .tools button:only-child{width:100%}.edit .tools button{font-size:13px}.edit .tools button.primary{padding:9px 10px}.edit .headline .tools{gap:2px}.edit .tools .icon-only{min-width:30px}.levels:has(button){width:100%}.edit .levels button{flex:1}.legend{gap:9px}#toast:not([hidden]){width:max-content;max-width:88vw}}\n@media (prefers-reduced-motion:reduce){*{transition:none!important}}\n.reading.over b,.reading.over small{color:var(--amber)}\n.list .reading:has(.target){padding:4px 0}\n.list .target{grid-column:2/4;font-size:12px;color:var(--muted);margin:2px 0 1px}\n.list .target.good{color:var(--green)}\n@container tile (max-height:185px){.readings .reading{min-height:24px}.tile-top{margin-bottom:9px}}\n@container tile (max-width:215px){.tile-heading .tag{display:block;overflow:hidden;text-overflow:ellipsis}.tile-heading .tag i{margin-right:4px}.tile-top>svg{display:none}.reading b{max-width:78px}}\n@container scp (max-width:390px){.edit .tools button:has(span){padding-inline:6px}.edit .tools button{font-size:12px}.edit .tools{gap:4px}.edit .headline .tools button{min-width:28px}.levels button{max-width:160px}.wide{white-space:normal}}\n";
+// Display-only layout and readings. No Home Assistant calls or DOM access.
+const MapModel = (() => {
+  "use strict";
+  const COLORS = Object.freeze(["teal", "blue", "amber", "rose", "violet", "slate"]);
+  const ICONS = Object.freeze(["bed", "sofa", "bath", "kitchen", "office", "home", "garage", "leaf", "box", "fan"]);
+  const DOMAINS = Object.freeze(["sensor", "binary_sensor", "cover", "fan", "climate", "humidifier", "switch",
+    "input_boolean", "input_number", "input_select", "weather", "light", "number", "select", "air_quality"]);
+  const metrics = new Set(["metric.temperature", "metric.humidity", "metric.co2", "metric.absolute"]);
+  const unsafe = /[<>\x00-\x1f\x7f-\x9f\ud800-\udfff\u202a-\u202e\u2066-\u2069]|(?:javascript|vbscript|data)\s*:/iu;
+  const text = (s, limit = 64, required = false) => typeof s === "string" && s.length <= limit * 2 &&
+    [...s].length <= limit && (s.trim().length > 0 || (!required && s === "")) && !unsafe.test(s);
+  function entity(s) {
+    if (typeof s !== "string" || s.length > 255) return false;
+    const dot = s.indexOf(".");
+    return dot > 0 && DOMAINS.includes(s.slice(0, dot)) && /^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(s.slice(dot + 1));
+  }
+
+  // Local layout keys need uniqueness only, including when previewing a file offline.
+  let serial = 0;
+  function uid() {
+    if (typeof globalThis.crypto?.randomUUID === "function") return globalThis.crypto.randomUUID().replace(/-/g, "");
+    return "r" + Date.now().toString(36) + (++serial).toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+
+  function bounds(r) {
+    return !!r && [r.x, r.y, r.w, r.h].every(Number.isInteger) && r.x >= 0 && r.y >= 0 &&
+      r.w >= 6 && r.h >= 4 && r.x + r.w <= 24 && r.y + r.h <= 24;
+  }
+  function fits(tiles, rect, exceptId = "") {
+    if (!Array.isArray(tiles) || !bounds(rect)) return false;
+    for (const tile of tiles) {
+      if (exceptId && tile?.id === exceptId) continue;
+      if (!bounds(tile) || (rect.x < tile.x + tile.w && tile.x < rect.x + rect.w &&
+                           rect.y < tile.y + tile.h && tile.y < rect.y + rect.h)) return false;
+    }
+    return true;
+  }
+  function place(tiles, w = 8, h = 6) {
+    if (!Array.isArray(tiles) || !bounds({x: 0, y: 0, w, h})) return null;
+    for (let y = 0; y <= 24 - h; y++) {
+      for (let x = 0; x <= 24 - w; x++) {
+        const rect = {x, y, w, h};
+        if (fits(tiles, rect)) return rect;
+      }
+    }
+    return null;
+  }
+
+  function shape(obj, keys) {
+    return !!obj && typeof obj === "object" && !Array.isArray(obj) && Object.keys(obj).length === keys.length &&
+      keys.every(k => Object.prototype.hasOwnProperty.call(obj, k));
+  }
+  function list(value, limit) {
+    return Array.isArray(value) && value.length <= limit && Object.keys(value).length === value.length;
+  }
+  function identify(record, ids) {
+    if (typeof record.id !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(record.id) ||
+        ids.has(record.id) || !text(record.name, 64, true)) return false;
+    ids.add(record.id);
+    return true;
+  }
+  function check(layout) {
+    if (!shape(layout, ["version", "floors"]) || layout.version !== 1 ||
+        !list(layout.floors, 12) || !layout.floors.length) return false;
+    const floorIds = new Set(), tileIds = new Set();
+    for (const floor of layout.floors) {
+      if (!shape(floor, ["id", "name", "tiles"]) || !identify(floor, floorIds) || !list(floor.tiles, 24)) return false;
+      const used = [];
+      for (const tile of floor.tiles) {
+        if (!shape(tile, ["id", "name", "room", "x", "y", "w", "h", "color", "icon", "sensors"]) ||
+            !identify(tile, tileIds) || !text(tile.room, 96) || !ICONS.includes(tile.icon) ||
+            !(COLORS.includes(tile.color) || (typeof tile.color === "string" && /^#[a-fA-F0-9]{6}$/.test(tile.color))) ||
+            !fits(used, tile) || !list(tile.sensors, 8)) return false;
+        used.push(tile);
+        const seen = new Set();
+        for (const input of tile.sensors) {
+          if (!shape(input, ["entity", "label"]) || !text(input.label) || seen.has(input.entity) ||
+              !(entity(input.entity) || (tile.room && metrics.has(input.entity)))) return false;
+          seen.add(input.entity);
+        }
+      }
+    }
+    return true;
+  }
+
+  // A metric follows the room even if its underlying physical sensor changes.
+  function picks(room) {
+    if (!room || typeof room !== "object") return [];
+    const result = [], used = new Set();
+    const add = id => {
+      if (result.length >= 8 || used.has(id)) return;
+      used.add(id);
+      result.push({entity: id, label: ""});
+    };
+    const linked = text(room.id, 96, true);
+    for (const [source, metric] of [["temperature_sensor", "temperature"], ["humidity_sensor", "humidity"],
+                                    ["co2_sensor", "co2"]]) {
+      const id = room[source];
+      if (!entity(id)) continue;
+      add(linked ? "metric." + metric : id);
+      used.add(id);
+    }
+    if (linked && entity(room.temperature_sensor) && entity(room.humidity_sensor)) add("metric.absolute");
+    for (const key of ["covers", "contacts", "fan_feedback", "vmc_selector", "dehum_feedback",
+                        "dehumidifiers", "fans", "shutters", "thermostat", "tank_sensor", "room_presence_sensors"]) {
+      const refs = room[key];
+      for (const id of Array.isArray(refs) ? refs : [refs]) if (entity(id)) add(id);
+    }
+    return result;
+  }
+
+  function empty() {
+    return {version: 1, floors: [{id: uid(), name: "Piano terra", tiles: []}]};
+  }
+  function guessIcon(name) {
+    const rules = [
+      [/camera|cameretta|bedroom|stanza da letto/i, "bed"], [/sala|salotto|soggiorno|living/i, "sofa"],
+      [/bagno|bath|doccia|wc\b/i, "bath"], [/cucina|kitchen/i, "kitchen"],
+      [/studio|ufficio|office/i, "office"], [/garage|autorimessa/i, "garage"],
+      [/giardino|terrazzo|garden|balcone/i, "leaf"], [/ripostiglio|deposito|storage|cantina/i, "box"],
+      [/tecnic|ventilaz|vmc/i, "fan"]
+    ];
+    return rules.find(([pattern]) => pattern.test(name))?.[1] || "home";
+  }
+  function fromRooms(rooms) {
+    const map = empty();
+    if (!Array.isArray(rooms)) return map;
+    for (const [i, source] of rooms.slice(0, 96).entries()) {
+      if (i && i % 8 === 0) map.floors.push({id: uid(), name: "Piano " + (i / 8), tiles: []});
+      const room = source || {};
+      const rawName = typeof room.name === "string" ? [...room.name.trim()].slice(0, 64).join("") : "";
+      const name = text(rawName, 64, true) ? rawName : "Stanza " + (i + 1);
+      const floor = map.floors[map.floors.length - 1];
+      floor.tiles.push({
+        id: uid(), name, room: text(room.id, 96, true) ? room.id : "",
+        x: (i % 2) * 12, y: Math.floor((i % 8) / 2) * 6, w: 12, h: 6,
+        color: COLORS[i % COLORS.length], icon: guessIcon(name), sensors: picks(room)
+      });
+    }
+    return map;
+  }
+
+  function classify(id, cls, unit) {
+    const [domain, key = ""] = id.split(".");
+    const u = unit.toLowerCase().replace(/\s/g, "");
+    if (domain === "metric") return metrics.has(id) ? ({temperature: "temp", humidity: "rh", absolute: "abs", co2: "co2"})[key] : "other";
+    if (domain === "cover") return "cover";
+    if (domain === "fan") return "fan";
+    if (domain === "binary_sensor" && (["window", "door", "opening", "garage_door"].includes(cls) ||
+          /(^|_)(finestra|window|velux)(_|$)/.test(key))) return "window";
+    if (["switch", "input_boolean", "light"].includes(domain)) return "power";
+    if (cls === "carbon_dioxide" || /(^|_)(co2|carbon_dioxide)(_|$)/.test(key)) return "co2";
+    if (cls === "absolute_humidity" || /^g\/m(?:³|3|\^3)$/.test(u) ||
+        /absolute_humidity|umidita_assoluta/.test(key)) return "abs";
+    if (cls === "humidity" || /(^|_)(umidita|humidity|rh)(_|$)/.test(key)) return "rh";
+    if (cls === "temperature" || /^°[cf]$/.test(u) || /(^|_)(temp|temperatura|temperature)(_|$)/.test(key)) return "temp";
+    if (["power", "power_factor", "energy"].includes(cls) || ["w", "kw"].includes(u)) return "power";
+    if (/(^|_)(fan|nova|vmc|ventola)(_|$)/.test(key)) return "fan";
+    return "other";
+  }
+  function reading(state, lang = "it") {
+    const it = /^it(?:$|[-_])/i.test(lang);
+    const attrs = state?.attributes || {};
+    const unit = String(attrs.unit_of_measurement ?? "").trim();
+    const kind = classify(String(state?.entity_id ?? ""), attrs.device_class, unit);
+    const raw = String(state?.state ?? "").trim();
+    const key = raw.toLowerCase();
+    if (!raw || ["unknown", "unavailable", "none", "null", "nan", "n/a", "infinity", "-infinity"].includes(key))
+      return {value: "—", unit: "", kind, missing: true};
+    const show = (value, units = unit) => ({value, unit: units, kind, missing: false});
+    const number = s => it ? s.replace(".", ",") : s.replace(",", ".");
+    if (kind === "cover" && ["closed", "open"].includes(key)) {
+      const p = attrs.current_position;
+      if (Number.isFinite(p) && p >= 0 && p <= 100) return show(number(String(p)), "%");
+    }
+    if (/^[-+]?\d+(?:[.,]\d+)?$/.test(raw)) return show(number(raw));
+    if (kind === "window" && (key === "off" || key === "on"))
+      return show(key === "on" ? (it ? "Aperta" : "Open") : (it ? "Chiusa" : "Closed"), "");
+    if (kind === "fan") {
+      if (key === "on" && Number.isFinite(attrs.percentage) && attrs.percentage >= 0 && attrs.percentage <= 100)
+        return show(number(String(attrs.percentage)), "%");
+      if (["off/stopped", "stopped", "off"].includes(key)) return show(it ? "Ferma" : "Stopped", "");
+      if (["low/low", "low"].includes(key)) return show(it ? "Bassa" : "Low", "");
+      if (["high/high", "high"].includes(key)) return show(it ? "Alta" : "High", "");
+    }
+    const statuses = {
+      open: ["Aperta", "Open"], closed: ["Chiusa", "Closed"], opening: ["In apertura", "Opening"],
+      closing: ["In chiusura", "Closing"], on: ["Acceso", "On"], off: ["Spento", "Off"],
+      auto: ["Auto", "Auto"], cool: ["Raffrescamento", "Cooling"], heat: ["Riscaldamento", "Heating"]
+    };
+    return show(Object.prototype.hasOwnProperty.call(statuses, key) ? statuses[key][it ? 0 : 1] : raw);
+  }
+  return Object.freeze({COLORS, ICONS, DOMAINS, uid, check, fits, place, empty, fromRooms, picks, reading});
+})();
+
+const shapes = {
+  map:'M3 3h18v18H3z M12 3v8H3 M12 11h9 M9 11v10 M15 15h6',
+  bed:'M3 18V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11M2 19v-5q0-2 2-2h16q2 0 2 2v5H2M6 12V9h5v3m2 0V9h5v3M4 19v2m16-2v2',
+  sofa:'M5 11V7q0-3 3-3h8q3 0 3 3v4M5 18q-3 0-3-3v-4a2 2 0 0 1 4 0v3h12v-3a2 2 0 0 1 4 0v4q0 3-3 3H5M5 18v2m14-2v2M12 5v8',
+  bath:'M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-2ZM2 12h20M6 12V5a2 2 0 0 1 4 0M9 6h2M7 19l-1 2m11-2 1 2',
+  kitchen:'M4 3v5q0 3 3 3t3-3V3M7 3v18M18 14h-4V9q0-4 4-6v18',
+  office:'M4 4h16q1 0 1 1v10q0 1-1 1H4q-1 0-1-1V5q0-1 1-1M8 20h8M12 16v4',
+  home:'M3 10 12 3l9 7v10H3zM9 20v-7h6v7',garage:'M2 10 12 3l10 7M4 10v11m16-11v11M7 19v-5h10v5M7 16h10M7 20h10',
+  leaf:'M20 3C10 6 3 5 4 14a7 7 0 0 0 9 6c7-2 8-8 7-17M3 21 15 10',
+  box:'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M8 5l9 4v4',
+  fan:'M13.5 10c6-11-8-10-4-1l1 2m3 2c11 6 10-8 1-4m-4 5c-6 11 8 10 4 1m-4-4c-11-6-10 8-1 4M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  temp:'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 9v9m-1-1h2',
+  rh:'M12 3C9 8 5 11 5 15a7 7 0 1 0 14 0c0-4-4-7-7-12M9 15q0 2 2 3',
+  abs:'M3 8q2-3 5 0t6 0 6 0M3 13q2-3 5 0t6 0 6 0M3 18q2-3 5 0t6 0 6 0',
+  co2:'M2 8h9a3 3 0 1 0-3-3M2 12h16a3 3 0 1 0-3-3M4 16h9a3 3 0 1 1-3 3',
+  cover:'M3 4h18v16H3zM3 8h18M3 12h18m-9 0v8',window:'M4 3h16v18H4zM12 3v18M4 12h16',
+  power:'M12 2v9m-4-6a9 9 0 1 0 8 0',other:'M3 12h5l3-7 3 14 3-7h4',
+  edit:'M4 16 16.5 3.5a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1zM14 6l4 4',
+  check:'m4 12 5 5L20 6',plus:'M12 4v16M4 12h16',minus:'M4 12h16',x:'M5 5l14 14m0-14L5 19',
+  undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',redo:'M15 5l6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',
+  trash:'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7',
+  up:'m5 15 7-7 7 7',down:'m5 9 7 7 7-7',right:'m9 5 7 7-7 7',left:'m15 5-7 7 7 7',
+  save:'M4 4h13l3 3v13H4zM8 4v6h7V4M8 20v-6h8v6',
+  move:'M12 2v20M2 12h20M9 5l3-3 3 3M5 15l-3-3 3-3m14 6 3-3-3-3m-4 10-3 3-3-3',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  list:'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11',
+  layers:'m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5',search:'M18 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M16 16l5 5',
+  expand:'M4 10V4h6m4 0h6v6m0 4v6h-6M4 14v6h6',refresh:'M20 10a8 8 0 1 0-1 7M20 5v6h-6',
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6',upload:'M12 15V3m-5 5 5-5 5 5M4 15v6h16v-6',
+  info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-8v.1',warn:'M12 3 2 20h20zM12 9v4m0 3v.1',
+  resize:'M5 19 19 5m-8 14 8-8m-2 8 2-2',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2'
+};
+const ico=(k,n=18)=>'<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(shapes[k]||shapes.other)+'"/></svg>';
+
+// Decorative floor-plan symbols. Only static drawing instructions reach the SVG.
+const planFurniture = (icon) => {
+  const tint = n => n ? ' fill="currentColor" fill-opacity="'+n+'"' : '';
+  const path = (d,n=0) => '<path d="'+d+'"'+tint(n)+'/>';
+  const rect = (x,y,w,h,r=0,n=0) =>
+    '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"'+tint(n)+'/>';
+  const circle = (x,y,r,n=0) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"'+tint(n)+'/>';
+  const group = (t,s) => '<g transform="'+t+'">'+s+'</g>';
+  const at = (x,y,a,s) => group('translate('+x+' '+y+') rotate('+a+')',s);
+  const repeat = (count,fn) => Array.from({length:count},(_,i)=>fn(i)).join('');
+  const fine = s => '<g stroke-width="1.15">'+s+'</g>';
+  const plant = (x,y,scale=1) => group('translate('+x+' '+y+') scale('+scale+')',
+    fine(circle(0,0,9,.07)) + repeat(6,i=>at(0,0,i*60,
+      path(i%2 ? 'M0 -1Q-9 -8 0 -16Q9 -8 0 -1Z' : 'M0 -1Q-8 -7 0 -13Q8 -7 0 -1Z',i%2 ? .13 : .06))) +
+    circle(0,0,1.9,.15));
+  const chair = (x,y,a) => at(x,y,a, path('M-9 -5V5Q-9 10 0 10Q9 10 9 5V-5',.06) +
+    path('M-10 -6Q0 -10 10 -6V-2Q0 -5 -10 -2Z',.13));
+  const books = (x,y,a) => at(x,y,a,rect(-8,-5,16,10,1,.08)+fine(path('M-5 -5V5M-2 -2H4')));
+  const crate = (x,y,w,h,a) => at(x,y,a, rect(0,0,w,h,1.4,.06)+rect(w/2-3,0,6,h,0,.1)+
+    fine(path('M3 4H'+(w/2-6)+'M3 7H'+(w/2-7))));
+  function draw() {
+    switch (icon) {
+      case 'bed':
+        return fine(path('M34 59H22V117H122V59H110M26 64V113H118V64',.05)) +
+          [5,116].map(x=>rect(x,16,23,23,2,.07)+circle(x+11.5,27.5,6.6,.08)+
+            fine(circle(x+11.5,27.5,2.4,.15))).join('') +
+          rect(32,5,80,7,2,.14)+rect(34,12,76,96,4,.06)+
+          [39,74].map(x=>at(x,17,0,path('M3 0Q15 1.8 28 0Q32 -1 31 3Q30 8 31 15Q32 19 28 18Q15 16 3 18Q-1 19 0 15Q1 8 0 3Q-1 -1 3 0Z',.09)+
+            fine(path('M1 1L4 4M30 17L27 14')))).join('')+
+          path('M34 42Q63 44 91 40Q100 39 110 43V53Q96 49 81 51Q60 55 34 52Z',.08)+
+          path('M34 80H110V97H34Z',.11)+fine(path('M34 84H110M34 93H110M41 54L39 66M104 52L101 58M45 107L48 102'));
+      case 'sofa':
+        return fine(path('M43 14H115V73M42 18H111V73',.05)+
+            repeat(17,i=>path('M115 '+(17+3.3*i)+'h4')))+
+          path('M9 10H38Q42 10 42 14V73H109Q113 73 113 77V105Q113 109 109 109H9Q5 109 5 105V14Q5 10 9 10Z',.07)+
+          path('M13 18V97Q13 101 17 101H105M5 18H42M105 73V109M13 45H42M13 73H42V101M73 73V101')+
+          path('M5 18H13V97Q13 101 17 101H105V109H9Q5 109 5 105Z',.09)+
+          at(27,30,-12,rect(-8,-8,16,16,3,.11))+at(91,87,11,rect(-8,-8,16,16,3,.11))+
+          rect(52,30,49,29,14.5,.1)+books(83,45,-8)+circle(65,44,4,.12)+
+          plant(126,91,.94);
+      case 'bath':
+        return rect(6,7,87,44,5,.06)+rect(11,12,76,34,14,.06)+circle(23,29,2.5)+
+          path('M6 27H15V31H6M56 8V50M67 8V50')+fine(path('M59 13V45M63 13V45'))+
+          rect(101,7,36,53,2,.07)+rect(106,14,21,39,9,.06)+
+          path('M137 31H123V35H137')+circle(114,33,2)+
+          rect(7,73,11,32,3,.11)+path('M18 77L35 76A13 13 0 0 1 35 102L18 101Z',.06)+
+          path('M24 89Q24 81 35 81A8 8 0 0 1 35 97Q24 97 24 89Z')+
+          fine(rect(58,66,33,46,3,.07)+repeat(7,i=>path('M63 '+(71+6*i)+'h23')))+plant(119,88,1.13);
+      case 'kitchen':
+        return path('M6 6H138V37H37V111H6Z',.06)+path('M6 6L37 37M6 67H37M6 76H37M81 6V37')+
+          rect(39,12,34,19,4,.09)+path('M53 7V18H58V7')+
+          fine(circle(55,24,2.3)+repeat(5,i=>path('M'+(22+i*3)+' 14V28')))+
+          rect(87,10,45,23,2,.07)+[97,122].map(x=>circle(x,21.5,7.2,.09)+fine(circle(x,21.5,3.8))).join('')+
+          circle(109,16,2)+circle(109,26,2)+rect(52,52,84,29,3,.1)+
+          fine(path('M56 76H132M32 46V58M32 86V100'))+circle(119,64,7,.07)+
+          fine(circle(116,62,2)+circle(122,63,2)+circle(118,67,2))+
+          [66,94,122].map(x=>chair(x,96,180)).join('');
+      case 'office':
+        return rect(7,7,93,42,3,.07)+rect(33,14,41,7,1.7,.15)+
+          path('M47 21V25H60V21')+rect(36,32,35,11,2,.08)+
+          fine(path('M40 36H67M44 39H63'))+rect(78,31,7,11,3.5,.12)+books(22,28,-8)+
+          rect(36,55,36,31,9,.07)+rect(31,60,5,20,2,.12)+rect(72,60,5,20,2,.12)+
+          path('M37 84Q54 91 71 84L73 91Q54 99 35 91Z',.13)+
+          fine(path('M44 54L40 50M64 54L68 50M54 94V101M33 78L28 82M75 78L80 82'))+
+          rect(110,7,27,73,2,.08)+path('M110 33H137M110 54H137')+
+          fine(path('M115 11H136V17H115ZM115 17H136V22H115ZM116 24L135 27L135 31L116 28ZM115 59H136V66H115ZM115 66H136V71H115Z'))+
+          plant(120,100,.94);
+      case 'garage':
+        return fine(path('M33 7H26V114H34M110 7H118V114H110M8 116H136M8 111H20M124 111H136'))+
+          path('M45 24Q45 13 54 10Q72 5 90 10Q99 13 99 24L100 95Q100 107 92 109Q72 113 52 109Q44 107 44 95Z',.06)+
+          path('M50 34Q72 25 94 34L89 48Q72 43 55 48ZM55 83Q72 87 89 83L94 97Q72 101 50 97Z',.14)+
+          path('M49 42L54 53V79L49 89ZM95 42L90 53V79L95 89Z',.12)+
+          path('M45 42L39 45V49L45 48M99 42L105 45V49L99 48M49 64H54M90 64H95')+
+          fine(path('M50 19L60 15V11M94 19L84 15V11M52 29L54 22M92 29L90 22M46 102L58 105V109M98 102L86 105V109M63 105H81'))+
+          rect(6,7,13,51,1.5,.1)+path('M6 24H19M6 41H19')+rect(125,69,13,32,2,.08)+fine(path('M128 74V96M132 74V96'));
+      case 'leaf':
+        return path('M7 8H137V113M7 13H132V113')+fine(repeat(10,i=>path('M'+(12+13*i)+' 8V13'))+
+          repeat(8,i=>path('M132 '+(19+12*i)+'H137')))+
+          rect(7,21,34,90,3,.06)+plant(24,38,.89)+plant(24,66,.78)+plant(24,94,.93)+
+          circle(86,62,24,.08)+fine(circle(86,62,20))+circle(78,57,4,.1)+
+          fine(path('M74 56Q69 57 74 59'))+books(92,69,19)+
+          chair(69,32,-30)+chair(103,92,150)+plant(116,28,.76);
+      case 'box':
+        return rect(6,7,132,27,2,.06)+rect(109,34,29,80,2,.06)+
+          path('M40 7V34M74 7V34M108 7V34M109 60H138M109 87H138')+
+          rect(10,11,26,19,1,.09)+rect(44,11,26,19,1,.09)+rect(78,11,26,19,1,.09)+
+          fine(path('M19 18H27V22H19ZM53 18H61V22H53ZM87 18H95V22H87Z'))+
+          rect(113,39,21,17,1,.08)+rect(113,65,21,17,1,.08)+
+          fine(path('M121 45V50M121 71V76M112 92H135M112 99H135M112 106H135'))+
+          crate(10,43,41,29,0)+crate(10,77,41,33,0)+crate(65,53,32,35,12);
+      case 'fan':
+        return path('M38 40V26Q38 7 57 7H127V27H63Q58 27 58 32V40Z',.07)+
+          path('M71 7V27M77 7V27M112 7V27M118 7V27M42 39H54')+
+          rect(12,40,73,73,6,.06)+circle(48.5,76.5,30.5,.05)+circle(48.5,76.5,6,.1)+
+          repeat(5,i=>at(48.5,76.5,i*72,path('M-3 -5C-18 -9 -12 -24 -2 -25Q6 -25 9 -21C1 -17 -2 -12 2 -6Z',.13)))+
+          fine([19,78].map(x=>circle(x,47,1.4)+circle(x,106,1.4)).join(''))+
+          rect(99,41,36,71,3,.08)+rect(105,48,24,14,1.5,.1)+
+          path('M85 68H99M85 86H99')+circle(109,73,3)+circle(124,73,3)+
+          fine(repeat(5,i=>path('M106 '+(86+i*4)+'H128')));
+      case 'home':
+      default:
+        return rect(26,30,92,62,10,.06)+fine(rect(30,34,84,54,7))+
+          chair(48,18,0)+chair(93,18,0)+chair(48,104,180)+chair(93,104,180)+
+          chair(14,61,-90)+chair(130,61,90)+
+          [44,100].map(x=>[46,76].map(y=>circle(x,y,9,.07)+fine(circle(x,y,5.5))).join('')).join('')+
+          fine(path('M57 39V53M87 39V53M57 69V83M87 69V83'))+plant(72,61,.96);
+    }
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 144 122" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ draw() +'</svg>';
+};
+
+const M=MapModel, copy=x=>JSON.parse(JSON.stringify(x));
+const esc=x=>String(x??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const byId=(a,id)=>a.find(x=>x.id===id);
+const palette={teal:"#078376",blue:"#3979b8",amber:"#b4671f",rose:"#bd526c",violet:"#7755b8",slate:"#506582"};
+const paint=t=>palette[t.color]||t.color;
+const metrics=["temperature","humidity","co2","absolute"];
+const names={temperature:["Temperatura","Temperature"],humidity:["Umidità","Humidity"],absolute:["Umidità assoluta","Absolute humidity"],co2:["CO₂","CO₂"]};
+const units={temperature:"°C",humidity:"%",co2:"ppm",absolute:"g/m³"};
+const roomIcons={bed:["Camera","Bedroom"],sofa:["Salotto","Living room"],bath:["Bagno","Bathroom"],kitchen:["Cucina","Kitchen"],office:["Studio","Office"],home:["Sala da pranzo","Dining room"],garage:["Garage","Garage"],leaf:["Terrazzo","Terrace"],box:["Ripostiglio","Storage"],fan:["Ventilazione","Ventilation"]};
+const labelColor={teal:["Verde","Teal"],blue:["Blu","Blue"],amber:["Ambra","Amber"],rose:["Rosa","Rose"],violet:["Viola","Violet"],slate:["Ardesia","Slate"]};
+const block=(tag,html,attr="")=>"<"+tag+" "+attr+">"+html+"</"+tag+">";
+const attr=(key,value)=>` ${key}="${esc(value)}"`;
+const clicker=(key,title,icon="",style="",data="",off=false)=>`<button type="button" class="${style}" data-cmd="${key}" ${data} ${off?"disabled":""} title="${esc(title)}" aria-label="${esc(title)}">${icon?ico(icon):""}${style.includes("icon-only")?"":"<span>"+esc(title)+"</span>"}</button>`;
+const tag="scp-cartina-101";
+class Cartina extends HTMLElement {
+  constructor(){
+    super();this.attachShadow({mode:"open"});
+    this.isEN=false;this.editing=false;this.ready=false;this.mode=window.innerWidth<760?"list":"map";this.layer="*";
+    this.history=[];this.future=[];this.chosen="";this.saving=false;this.token=0;this.notice="";
+    this.root=this.shadowRoot;this.t=(it,en)=>this.isEN?en:it;this.query=sel=>this.root.querySelector(sel);
+    for(const ev of ["input","change","click","keydown","pointerdown","pointermove","pointerup","pointercancel","lostpointercapture","submit"]){
+      this.root.addEventListener(ev,e=>{
+        e.stopPropagation();
+        if(ev==="submit")return e.preventDefault();
+        if(this.saving)return;
+        if(ev==="click"){
+          const b=e.target.closest("[data-cmd]"); if(b && !b.disabled && !this.drag)this.handle(b.dataset.cmd,b.dataset,b);
+        } else if(ev==="change")this.change(e.target);
+        else if(ev==="input")this.input(e.target);
+        else if(ev==="keydown")this.keys(e);
+        else if(ev==="pointerdown")this.startDrag(e);
+        else if(ev==="pointermove")this.moving(e);
+        else this.finishDrag(e,ev!=="pointerup");
+      });
+    }
+    this.leave=e=>{if(this.dirty){e.preventDefault();e.returnValue="";}};
+  }
+  connectedCallback(){window.addEventListener("beforeunload",this.leave)}
+  disconnectedCallback(){window.removeEventListener("beforeunload",this.leave);clearTimeout(this.watch);clearTimeout(this.noticeTimer);this.token++;this.drag=null}
+  get dirty(){return this.editing&&JSON.stringify(this.plan)!==JSON.stringify(this.saved)}
+  get rooms(){return this.panel?.data?.config?.rooms||[]}
+  get floor(){return byId(this.plan.floors,this.layer)||this.plan.floors[0]}
+  get tile(){return byId(this.floor.tiles,this.chosen)}
+  get ha(){return this.panel?._hass||this.panel?.hass}
+  get offline(){return Boolean(this.panel?.connectionError||this.ha?.connected===false)}
+  get lang(){return this.isEN?"en":"it"}
+  get states(){return this.ha?.states||{}}
+  get summary(){return this.panel.data?.rooms||{}}
+  async sync(panel){
+    this.panel=panel;this.isEN=panel.tr?panel.tr("it","en")==="en":!!panel.english;
+    this.toggleAttribute("dark",!!this.ha?.themes?.darkMode);
+    if(!this.hasStarted){this.hasStarted=true;await this.load();return}
+    if(this.ready)this.refreshReadings();
+  }
+  async load(){
+    const n=++this.token;this.loadFailed=false;this.ready=false;this.dialogState="";this.render();
+    try{
+      const data=await this.ha.callWS({type:"smart_comfort_pro/map_get"});
+      if(n!==this.token)return;
+      if(!Number.isSafeInteger(data.revision)||data.revision<0||(data.layout!==null&&!M.check(data.layout)))throw Error();
+      this.rev=data.revision;
+      this.saved=data.layout||M.fromRooms(this.rooms);
+      if(!this.rev && this.isEN)this.saved.floors.forEach((f,i)=>f.name=i?"Floor "+i:"Ground floor");
+      if(!M.check(this.saved))throw Error();
+      this.ready=true;this.layer="*";this.reset();
+    }catch{if(n===this.token){this.loadFailed=true;this.render()}}
+  }
+  reset(){
+    this.plan=copy(this.saved);this.editing=false;this.chosen="";this.sub="";
+    this.history=[];this.future=[];this.conflict=false;this.error="";this.dialogState=null;
+    this.repair();this.render();
+  }
+  repair(){
+    if(!byId(this.plan.floors,this.layer)&&this.layer!=="*")this.layer=this.plan.floors[0].id;
+    if(this.editing&&this.layer==="*")this.layer=this.plan.floors[0].id;
+    if(!this.tile)this.chosen="";
+  }
+  async save(){
+    const t=this.t;
+    if(!this.editing||this.offline||this.conflict||this.saving)return;
+    if(!M.check(this.plan))return this.flash(t("Controlla i nomi e le posizioni dei riquadri.","Check the names and positions of your tiles."),true);
+    this.saving=true;this.error="";this.render();
+    const snapshot=copy(this.plan), n=this.token;
+    try{
+      const out=await this.ha.callWS({type:"smart_comfort_pro/map_save",revision:this.rev,layout:snapshot});
+      if(n!==this.token)return;
+      if(out?.revision!==this.rev+1||!M.check(out.layout))throw Error();
+      this.rev=out.revision;this.saved=copy(out.layout);this.saving=false;this.layer="*";this.reset();
+      this.flash(t("Cartina salvata","Map saved"));
+    }catch(e){
+      if(n!==this.token)return;
+      this.saving=false;this.conflict=e?.code==="map_conflict";
+      this.error=this.conflict?t("La cartina è stata modificata altrove. Esporta la bozza prima di ricaricare.","The map has changed elsewhere. Export your draft before reloading."):t("Salvataggio non riuscito. La bozza è ancora qui.","Save failed. Your draft is still here.");
+      this.render();
+    }
+  }
+  mutate(fn,after,partial=false){
+    if(!this.editing||this.saving)return false;
+    const prev={plan:copy(this.plan),chosen:this.chosen,layer:this.layer};
+    fn();
+    if(!M.check(this.plan)){
+      Object.assign(this,prev);if(!partial)this.render();this.flash(this.t("Verifica nomi, misure e spazi liberi.","Check names, sizes and free space."),true);return false;
+    }
+    if(JSON.stringify(prev.plan)!==JSON.stringify(this.plan)){this.history.push(prev);if(this.history.length>40)this.history.shift();this.future=[]}
+    this.error=this.conflict?this.error:"";after?.();this.repair();
+    if(partial)this.patchEditor();else this.render();
+    return true;
+  }
+  // A blur may run between pointerdown and click. Keep the next button mounted.
+  patchEditor(){
+    const undo=this.query('[data-cmd="undo"]'),redo=this.query('[data-cmd="redo"]');
+    if(undo)undo.disabled=!this.history.length;
+    if(redo)redo.disabled=!this.future.length;
+    for(const f of this.plan.floors){
+      const nav=this.query('[data-cmd="floor"][data-key="'+f.id+'"]');
+      if(nav){nav.querySelector("span").textContent=f.name;nav.title=f.name;nav.setAttribute("aria-label",f.name)}
+    }
+    const r=this.tile;
+    if(!r)return;
+    const node=this.query('[data-tile="'+r.id+'"]');
+    if(!node)return;
+    node.style.cssText=this.geometry(r);node.setAttribute("aria-label",r.name);
+    const grid=node.closest(".board"),bottom=Math.max(...this.floor.tiles.map(x=>x.y+x.h));
+    grid.style.setProperty("--rows",String(Math.max(12,Math.min(24,bottom+5))));
+    if(this.drag&&this.drag.tile.id===r.id)this.drag.tile=r;
+    if(!this.drag)node.innerHTML=node._mapContent=this.tileInner(r);
+  }
+  travel(from,to){
+    if(!from.length)return;
+    to.push({plan:copy(this.plan),chosen:this.chosen,layer:this.layer});
+    Object.assign(this,from.pop());this.sub="";this.repair();this.render();
+  }
+  flash(message,bad=false){
+    this.notice=message;let el=this.query("#toast");if(!el)return;
+    el.textContent=message;el.hidden=false;el.classList.toggle("bad",bad);
+    clearTimeout(this.noticeTimer);this.noticeTimer=setTimeout(()=>{this.notice="";el.hidden=true;},3000);
+  }
+  status(tile){
+    const t=this.t,room=byId(this.rooms,tile.room),r=room&&this.summary[room.id];
+    if(!tile.room)return {tone:"free",text:t("Riquadro libero","Free tile")};
+    if(!room)return {tone:"neutral",text:t("Stanza scollegata","Room unlinked")};
+    if(!r||this.offline)return {tone:"neutral",text:t("Dati non disponibili","No data")};
+    const known=this.panel.roomResult?.(r);
+    if(known&&["fault","neutral","good","alert"].includes(known.tone))return {tone:known.tone,text:known.label};
+    const values=[r.humidity,r.co2,r.absolute].filter(x=>x&&!["not_configured","inactive","disabled","ignored"].includes(x.status));
+    const met=values.filter(x=>x.status==="reached").length;
+    if(r.blocks?.length||["fault","blocked","emergency"].includes(r.state))return {tone:"fault",text:t("Blocco","Blocked")};
+    if(!values.length||values.some(x=>!["above","reached"].includes(x.status)))return {tone:"neutral",text:t("Dati incompleti","Incomplete data")};
+    return met===values.length?{tone:"good",text:t("In obiettivo","On target")}:{tone:"alert",text:met+"/"+values.length+t(" raggiunti"," met")};
+  }
+  getReading(tile,s){
+    const id=s.entity,logical=id.startsWith("metric."),k=id.split(".")[1];
+    const linked=tile.room&&byId(this.rooms,tile.room);
+    const r=linked?this.summary[tile.room]:null;
+    let input=this.states[id],target=null,goal="";
+    if(logical){
+      const metric=r?.[k];
+      const value=k==="temperature"?metric:metric?.value;
+      if(k!=="temperature"&&Number.isFinite(metric?.target)&&!["not_configured","inactive","ignored","disabled"].includes(metric.status)){
+        target=metric.target;goal=metric.status;
+      }
+      input={entity_id:id,state:Number.isFinite(value)?Number(value.toFixed(k==="co2"?0:k==="absolute"?2:1)):"unknown",attributes:{unit_of_measurement:units[k]}};
+    }
+    const label=s.label||(logical?this.t(...names[k]):input?.attributes?.friendly_name||id);
+    const item=M.reading(this.offline?{entity_id:id,state:"unavailable"}:input||{entity_id:id,state:"unavailable"},this.lang);
+    return {...item,label,target,goal,logical};
+  }
+  readingHTML(tile,s,detail=false){
+    const r=this.getReading(tile,s),t=this.t;
+    const full=esc(r.label+" · "+r.value+" "+r.unit+(r.target===null?"":" · "+t("Obiettivo","Goal")+" "+r.target.toLocaleString(this.lang)+" "+units[s.entity.split(".")[1]]));
+    const target=detail&&r.target!==null?`<span class="target ${r.goal==="reached"?"good":""}">${t("Obiettivo","Goal")} ${esc(r.target.toLocaleString(this.lang))} ${esc(units[s.entity.split(".")[1]])}</span>`:"";
+    return `<div class="reading ${r.missing?"missing":r.goal==="above"?"over":""}" title="${full}">${ico(r.kind,16)}<span class="cap">${esc(r.label)}</span><b>${esc(r.value)}${r.unit?` <small>${esc(r.unit)}</small>`:""}</b>${target}</div>`;
+  }
+  tileInner(tile,list=false){
+    const t=this.t,editing=this.editing,a=this.status(tile);
+    const compact=!list&&tile.h<6;
+    const visible=list?tile.sensors.length:Math.max(1,Math.min(tile.sensors.length,Math.floor(((tile.h*36)-84)/25)));
+    const extras=tile.sensors.length-visible;
+    return `<div class="drawing">${planFurniture(tile.icon)}</div>
+      <div class="tile-top" ${editing?'data-drag="move"':""}>
+      <span class="symbol">${ico(tile.icon,20)}</span><div class="tile-heading"><strong>${esc(tile.name)}</strong>
+      <span class="tag ${a.tone}"><i></i>${esc(a.text)}</span></div>
+      ${editing?ico("move",17):ico("right",16)}</div>
+      <div class="readings ${compact?"compact":""}">${tile.sensors.slice(0,visible).map(s=>this.readingHTML(tile,s,list)).join("")||`<div class="emptyhint">${t("Scegli gli indicatori","Choose readings")}</div>`}</div>
+      ${extras>0?`<div class="extra">+${extras}</div>`:""}
+      ${editing?`<span class="resizer" data-drag="size" title="${t("Ridimensiona","Resize")}">${ico("resize",17)}</span>`:""}`;
+  }
+  geometry(t){return `grid-area:${t.y+1} / ${t.x+1} / span ${t.h} / span ${t.w};--color:${paint(t)}`}
+  board(floor){
+    const t=this.t,list=!this.editing&&this.mode==="list";
+    const bottom=Math.max(0,...floor.tiles.map(r=>r.y+r.h));
+    const n=this.editing?Math.max(12,Math.min(24,bottom+5)):bottom;
+    const full=this.plan.floors.length>1&&this.layer==="*";
+    return `<section class="level">${full?`<h3>${ico("layers",18)}${esc(floor.name)}</h3>`:""}
+      ${!floor.tiles.length?`<div class="empty">${ico("map",44)}<h3>${t("Componi la tua cartina","Design your map")}</h3>
+      <p>${t("Scegli le stanze di Pro oppure crea riquadri con i sensori di Home Assistant.","Use rooms from Pro or add panels with Home Assistant sensors.")}</p>
+      ${clicker("add",t("Aggiungi stanza","Add room"),"plus","primary",attr("data-floor",floor.id))}</div>`:
+      `<div class="scroll"><div class="board ${list?"list":""} ${this.editing?"editable":""}" style="--rows:${n}" data-board="${floor.id}">${floor.tiles.map(r=>`<div class="tile ${r.id===this.chosen&&this.editing?"selected":""}" tabindex="0" role="button" aria-label="${esc(r.name)}" data-tile="${r.id}" data-cmd="pick" style="${this.geometry(r)}">${this.tileInner(r,list)}</div>`).join("")}</div></div>`}</section>`
+  }
+  refreshReadings(){
+    if(!this.ready||this.drag||this.saving)return;
+    const badge=this.query("#connection");
+    const update=(el,html)=>{if(el&&el._mapContent!==html)el.innerHTML=el._mapContent=html};
+    update(badge,this.connectionHTML());
+    const save=this.query('[data-cmd="save"]');
+    if(save)save.disabled=this.offline||this.conflict||this.saving;
+    const shown=this.layer==="*"?this.plan.floors:[this.floor];
+    update(this.query(".legend"),this.legendHTML(shown.flatMap(f=>f.tiles)));
+    for(const r of this.plan.floors.flatMap(f=>f.tiles)){
+      const el=this.query('[data-tile="'+r.id+'"]');
+      if(el)update(el,this.tileInner(r,this.mode==="list"&&!this.editing));
+    }
+    if(this.dialogState==="detail"&&this.tile){
+      update(this.query("#detail"),this.detailContent());
+    }
+    // Keep search result buttons stable during taps, including on touch screens.
+    if(this.sub==="search"&&this.tile){
+      for(const row of this.root.querySelectorAll('#found button[data-key]')){
+        const x=this.getReading(this.tile,{entity:row.dataset.key});
+        row.querySelector("b").textContent=x.value+" "+x.unit;
+      }
+    }
+  }
+  connectionHTML(){
+    const t=this.t;
+    if(this.offline)return `<span class="fault tag"><i></i>${t("Dati non aggiornati","Data out of date")}</span>`;
+    const d=this.panel.data;
+    const state=d.status==="emergency"?t("Emergenza","Emergency"):d.status==="fault"?t("Errore","Fault"):d.status==="blocked"?t("Controllo bloccato","Control blocked"):!d.enabled?t("Osservazione","Monitoring"):d.sleep?t("Riposo","Rest"):t("Controllo attivo","Control on");
+    return `<span class="tag ${["blocked","emergency","fault"].includes(d.status)?"fault":!d.enabled||d.sleep?"neutral":"good"}"><i></i>${state}</span>`;
+  }
+  legendHTML(tiles){
+    const t=this.t;
+    const tags=[["good",t("In obiettivo","On target")],["alert",t("Fuori obiettivo","Off target")],["fault",t("Blocco","Blocked")],["neutral",t("Da verificare","Check status")]];
+    const tones=new Set(tiles.map(r=>this.status(r).tone));
+    return tags.filter(([tone])=>tones.has(tone)).map(([tone,name])=>`<span class="tag ${tone}"><i></i>${name}</span>`).join("");
+  }
+
+
+  render(){
+    const t=this.t,b=clicker,e=this.editing;
+    const offsets=new Map([...this.root.querySelectorAll("[data-board]")].map(el=>[el.dataset.board,[el.parentNode.scrollLeft,el.parentNode.scrollTop]]));
+    const oldSide=this.query("aside"),keep=oldSide?.dataset.ref===this.chosen+"-"+this.sub?oldSide.scrollTop:0;
+    const busy=this.saving;
+    const out=html=>{this.root.innerHTML="<style>"+mapCSS+"</style>"+html};
+    if(!this.ready){
+      out(`<div class="empty">${this.loadFailed?t("La cartina non è disponibile. Verifica di essere amministratore e riprova.","Map unavailable. Check your admin access and retry."):t("Caricamento cartina…","Loading map…")} ${this.loadFailed?b("reload",t("Riprova","Retry"),"refresh"):""}</div>`);return;
+    }
+    const floors=this.plan.floors,shown=this.layer==="*"?floors:[this.floor],tiles=shown.flatMap(f=>f.tiles);
+    const total=tiles.reduce((v,t)=>v+t.sensors.length,0);
+    const nav=(id,name)=>b("floor",name,id==="*"?"layers":"","flat"+(this.layer===id?" current":""),attr("data-key",id)+attr("aria-pressed",this.layer===id));
+    const actions=e?`${b("undo",t("Annulla modifica","Undo"),"undo","icon-only","",!this.history.length)}${b("redo",t("Ripeti modifica","Redo"),"redo","icon-only","",!this.future.length)}${b("cancel",t("Annulla","Cancel"),"","flat")}${b("save",busy?t("Salvataggio…","Saving…"):t("Salva cartina","Save map"),"check","primary","",this.offline||this.conflict||busy)}`:`${b("edit",t("Modifica cartina","Edit map"),"edit","primary")}`;
+    const toolbar=`<div class="tools">${e?`${b("levels",t("Gestisci piani","Manage floors"),"layers","flat")}${b("add",t("Aggiungi stanza","Add room"),"plus","soft")}`:`<div class="viewpick">${["map","list"].map((m,i)=>b(m,i?t("Elenco","List"):t("Pianta","Map"),m,"flat"+(this.mode===m?" current":""),attr("aria-pressed",this.mode===m))).join("")}</div>`}</div>`;
+    out(`<div class="frame ${e?"edit":""}" ${busy?'inert':""}>
+      <div class="headline"><div><div class="titleline"><h2>${e?t("Modifica cartina","Edit map"):t("Cartina della casa","Home map")}</h2><span id="connection">${this.connectionHTML()}</span></div>
+        <div class="sub">${e?t("Trascina un riquadro dal titolo. Usa l’angolo per ridimensionarlo.","Drag the title to move a tile. Use the corner to resize it."):`${tiles.length} ${tiles.length===1?t("riquadro","tile"):t("riquadri","tiles")} <em>·</em> ${total} ${total===1?t("indicatore","reading"):t("indicatori","readings")}`}</div></div><div class="tools">${actions}</div></div>
+      ${this.error?`<div class="error" role="alert">${esc(this.error)}${b("reload",t("Ricarica","Reload"),"refresh")}</div>`:""}
+      <div class="bar"><div class="levels">${floors.length===1&&!e?`<div class="floor-name">${ico("layers")}${esc(this.floor.name)}</div>`:(e?"":nav("*",t("Tutta la casa","All floors")))+floors.map(f=>nav(f.id,f.name)).join("")}</div>${toolbar}</div>
+      <div class="workspace"><div class="canvas">${shown.map(f=>this.board(f)).join("")}
+      <footer><div class="legend">${this.legendHTML(tiles)}</div>
+      ${e?`<div class="tools">${b("export",t("Esporta","Export"),"download","flat")}${b("import",t("Importa","Import"),"upload","flat")}<input type="file" id="source" accept=".json,application/json" hidden></div>`:`<span>${ico("info",15)}${t("Seleziona una stanza per i dettagli","Select a room for details")}</span>`}</footer>
+      </div>${e?this.inspector():""}</div></div><div id="toast" role="status" hidden></div>${this.dialogState?this.modal():""}`);
+    this.root.querySelectorAll("[data-board]").forEach(el=>{
+      const [x,y]=offsets.get(el.dataset.board)||[0,0];
+      el.parentNode.scrollLeft=x;el.parentNode.scrollTop=y;
+    });
+    if(this.query("aside"))this.query("aside").scrollTop=keep;
+    if(this.dialogState){
+      const dialog=this.query("dialog");
+      dialog.showModal();
+      dialog.oncancel=ev=>{ev.preventDefault();this.closeModal()};
+    }
+    if(this.sub==="search"&&this.query("#sensor-search"))this.searchResults("");
+  }
+  inspector(){
+    const r=this.tile,t=this.t,b=clicker;
+    const option=(v,text,selected)=>`<option value="${esc(v)}" ${v===selected?"selected":""}>${esc(text)}</option>`;
+    const inputs=(code,text,value)=>`<label class="field">${text}<input data-field="${code}" maxlength="64" value="${esc(value)}"></label>`;
+    let s="";
+    if(!r){
+      s=`<h3>${t("Le tue stanze","Your rooms")}</h3><p>${t("Inserisci una stanza di Smart Comfort Pro con i suoi dati e obiettivi.","Add a Smart Comfort Pro room with its readings and goals.")}</p>${this.roomChoices()}`;
+    }else if(this.sub==="search"){
+      s=`<div class="line">${b("back",t("Indietro","Back"),"left","flat")}<b>${r.sensors.length}/8</b></div><h3>${t("Aggiungi indicatori","Add readings")}</h3>
+        <label class="search">${ico("search")}<input id="sensor-search" autocomplete="off" placeholder="${t("Cerca nome o entità","Find name or entity")}" aria-label="${t("Cerca sensore","Find sensor")}"></label><div id="found"></div>`;
+    }else{
+      const linked=byId(this.rooms,r.room);
+      const sizes=[["w",t("Larghezza","Width"),6,24],["h",t("Altezza","Height"),4,24],["x","X",0,23],["y","Y",0,23]];
+      s=`<div class="line"><h3>${t("Riquadro","Tile")}</h3>${b("close-side",t("Chiudi","Close"),"x","flat icon-only")}</div>
+        <label class="field">${t("Stanza di Pro","Pro room")}<select data-field="room">
+          ${option("",t("Nessuna · riquadro libero","None · custom tile"),r.room)}
+          ${r.room&&!linked?option(r.room,t("Stanza scollegata","Room unlinked"),r.room):""}${this.rooms.map(room=>option(room.id,room.name,r.room)).join("")}</select></label>
+        ${inputs("name",t("Titolo sulla cartina","Map title"),r.name)}
+        <div class="caption">${t("Colore","Color")}</div>
+        <div class="swatches">${M.COLORS.map(c=>`<button data-cmd="color" ${attr("data-key",c)} style="--swatch:${palette[c]}" aria-label="${t(...labelColor[c])}" title="${t(...labelColor[c])}" aria-pressed="${c===r.color}">${c===r.color?ico("check",16):""}</button>`).join("")}
+        <label class="custom" title="${t("Colore personalizzato","Custom color")}"><input type="color" data-field="custom" aria-label="${t("Colore personalizzato","Custom color")}" value="${paint(r)}"></label></div>
+        <div class="caption">${t("Icona e arredo","Icon and furniture")}</div>
+        <div class="choices">${M.ICONS.map(k=>b("icon",t(...roomIcons[k]),k,"icon-only"+(r.icon===k?" soft":""),attr("data-key",k)+attr("aria-pressed",k===r.icon))).join("")}</div>
+        <div class="sizes">${sizes.map(([k,l,min,max])=>`<label>${l}<input type="number" step="1" min="${min}" max="${max}" data-field="${k}" value="${r[k]}"></label>`).join("")}</div>
+        ${this.plan.floors.length>1?`<label class="field">${t("Sposta al piano","Move to floor")}<select data-field="target">${this.plan.floors.map(f=>option(f.id,f.name,this.layer)).join("")}</select></label>`:""}
+        <hr><div class="line"><h4>${t("Indicatori","Readings")} · ${r.sensors.length}/8</h4>${b("search",t("Aggiungi","Add"),"plus","flat","",r.sensors.length>=8)}</div>
+        <div class="rows">${r.sensors.map((s,i)=>{
+          const a=this.getReading(r,s),d=attr("data-i",i);
+          return `<div class="row">${ico(a.kind,16)}<input data-field="label" ${d} aria-label="${t("Nome indicatore","Reading label")} ${i+1}" maxlength="64" value="${esc(s.label)}" placeholder="${esc(a.label)}" title="${esc(s.entity)}">
+          ${b("up",t("Sposta sopra","Move up"),"up","flat icon-only",d,i===0)}${b("down",t("Sposta sotto","Move down"),"down","flat icon-only",d,i===r.sensors.length-1)}${b("remove",t("Rimuovi indicatore","Remove reading"),"x","flat icon-only",d)}</div>`
+        }).join("")}</div>
+        ${linked?b("picks",t("Ripristina indicatori della stanza","Reset room readings"),"refresh","flat wide"):""}
+        <hr>${b("delete",t("Rimuovi dalla cartina","Remove from map"),"trash","flat danger wide")}`;
+    }
+    return `<aside data-ref="${esc(this.chosen+"-"+this.sub)}">${s}</aside>`;
+  }
+  roomChoices(){
+    const t=this.t,b=clicker;
+    const linked=new Set(this.plan.floors.flatMap(f=>f.tiles).map(x=>x.room));
+    return `<div class="roomlist">${this.rooms.map((r,i)=>{
+      const present=linked.has(r.id);
+      return `<button data-cmd="new-room" data-i="${i}">${ico(M.fromRooms([r]).floors[0].tiles[0].icon)}<span>${esc(r.name)}<small>${present?t("Già presente · crea un’altra vista","Already shown · add another view"):M.picks(r).length+t(" indicatori"," readings")}</small></span>${ico("plus")}</button>`
+    }).join("")||`<p>${t("Configura le stanze nella scheda Stanze di Pro.","Configure your rooms in the Rooms tab of Pro.")}</p>`}</div>
+    ${b("all",t("Aggiungi le stanze mancanti","Add all missing rooms"),"grid","soft wide","",!this.rooms.some(r=>!linked.has(r.id)))}
+    ${b("blank",t("Riquadro libero","Custom tile"),"plus","wide")}`;
+  }
+  searchResults(text){
+    const t=this.t,tile=this.tile,el=this.query("#found");if(!tile||!el)return;
+    const room=byId(this.rooms,tile.room),known=new Set(room?Object.values(room).flat().filter(v=>typeof v==="string"):[]);
+    const query=text.trim().toLowerCase(),used=new Set(tile.sensors.map(r=>r.entity));
+    const logical=room?metrics.map(k=>"metric."+k):[];
+    const ids=Object.keys(this.states).filter(k=>M.DOMAINS.includes(k.split(".")[0])&&/^[a-z_]+\.[a-z0-9]+(?:_[a-z0-9]+)*$/.test(k)&&k.length<=255);
+    const groups=[[t("Misure di Pro","Pro readings"),logical],[t("Nella stanza","In this room"),ids.filter(k=>known.has(k))],["Home Assistant",ids.filter(k=>!known.has(k))]];
+    let count=0,capped=false;
+    el.innerHTML=groups.map(([group,members])=>{
+      let list="";
+      for(const id of members){
+        if(count>=65){capped=true;break}
+        if(!id.startsWith("metric.")&&query&&!(id+" "+(this.states[id]?.attributes?.friendly_name||"")).toLowerCase().includes(query))continue;
+        const x=this.getReading(tile,{entity:id});
+        if(query&&!(id+" "+x.label).toLowerCase().includes(query))continue;
+        const active=used.has(id);
+        list+=`<button data-cmd="toggle" ${attr("data-key",id)} aria-pressed="${active}" ${!active&&used.size>=8?"disabled":""}>${ico(x.kind,16)}<span>${esc(x.label)}<small>${esc(id)}</small></span><b>${esc(x.value)} ${esc(x.unit)}</b>${ico(active?"check":"plus",15)}</button>`;count++;
+      }
+      return list?`<div class="caption">${group}</div><div class="roomlist">${list}</div>`:"";
+    }).join("")+(capped?`<p>${t("Affina la ricerca per altri sensori.","Refine your search to see other sensors.")}</p>`:count?"":`<p>${t("Nessun sensore trovato","No matching sensors")}</p>`);
+  }
+  detailContent(){
+    const t=this.t,r=this.tile,summary=this.summary[r.room],state=this.status(r);
+    const problems=summary?.blocks?.map(x=>this.panel.msg?this.panel.msg(x):x).filter(Boolean);
+    return `<div class="line"><span class="tag ${state.tone}"><i></i>${esc(state.text)}</span>${r.room?esc(byId(this.rooms,r.room)?.name||""):""}</div>
+    ${problems?.length?`<p class="error">${esc(problems.join(" · "))}</p>`:""}
+    <div class="detailData">${r.sensors.map(s=>this.readingHTML(r,s,true)).join("")||t("Nessun indicatore","No readings")}</div>`;
+  }
+  modal(){
+    const t=this.t,b=clicker,kind=this.dialogState;
+    let heading="",content="",bottom="";
+    if(kind==="add"){heading=t("Aggiungi stanza","Add room");content=this.roomChoices()}
+    if(kind==="detail"){
+      heading=this.tile?.name||"";content=`<div id="detail">${this.detailContent()}</div>`;
+      bottom=b("edit-one",t("Personalizza riquadro","Customize tile"),"edit","soft");
+    }
+    if(kind==="levels"){
+      heading=t("Gestisci piani","Manage floors");
+      content=`<div class="rows">${this.plan.floors.map((f,i)=>{
+        const id=attr("data-key",f.id);
+        return `<div class="row levelrow">${ico("layers")}<input type="text" data-field="level" ${id} value="${esc(f.name)}" aria-label="${t("Nome piano","Floor name")} ${i+1}" maxlength="64">
+        ${b("level-up",t("Sposta sopra","Move up"),"up","flat icon-only",id,!i)}${b("level-down",t("Sposta sotto","Move down"),"down","flat icon-only",id,i===this.plan.floors.length-1)}${b("del-level",t("Elimina piano","Remove floor"),"trash","flat icon-only",id,this.plan.floors.length===1)}</div>`
+      }).join("")}</div>`;
+      bottom=b("new-level",t("Aggiungi piano","Add floor"),"plus","soft","",this.plan.floors.length>=12)+b("close",t("Fine","Done"),"check","primary");
+    }
+    if(kind==="confirm"){
+      heading=this.question.title;content=`<p>${esc(this.question.text)}</p>`;
+      bottom=b("close",t("Annulla","Cancel"),"","flat")+b("confirmed",this.question.yes,"","primary");
+    }
+    return `<dialog aria-labelledby="modal-heading"><div class="line"><h3 id="modal-heading">${esc(heading)}</h3>${b("close",t("Chiudi","Close"),"x","flat icon-only")}</div>${content}<div class="bottom">${bottom}</div></dialog>`
+  }
+  ask(title,text,yes,fn){this.question={title,text,yes,fn};this.dialogState="confirm";this.render()}
+  closeModal(){this.dialogState="";if(!this.editing){this.chosen="";this.layer=this.priorLayer||this.layer;this.priorLayer=""}this.render()}
+
+
+  edit(id){
+    this.editing=true;this.dialogState="";this.priorLayer="";this.layer=id||this.floor.id;this.chosen="";this.sub="";
+  }
+  handle(action,d={},button){
+    if(!this.ready){if(action==="reload")return this.load();return}
+    const t=this.t,r=this.tile,i=Number(d.i),p=this.floor,floors=this.plan.floors;
+    const find=key=>byId(floors,key);
+    if(!this.editing&&!["floor","list","map","pick","edit","edit-one","close","reload","add","confirmed"].includes(action))return;
+    switch(action){
+      case "reload":
+        if(this.dirty)return this.ask(t("Ricaricare la cartina?","Reload map?"),t("Perderai le modifiche locali non salvate.","Unsaved changes will be lost."),t("Ricarica","Reload"),()=>this.load());
+        return this.load();
+      case "list":case "map":this.mode=action;break;
+      case "pick":{
+        const f=floors.find(x=>byId(x.tiles,d.tile));if(!f)return;
+        if(!this.editing){this.dialogState="detail";this.priorLayer=this.layer}
+        this.layer=f.id;this.chosen=d.tile;this.sub="";this.render();if(this.editing)this.focusInspector();return;
+      }
+      case "floor":this.layer=d.key;this.chosen="";this.sub="";break;
+      case "edit":this.edit();break;
+      case "edit-one":this.edit(p.id);this.chosen=r.id;this.render();this.focusInspector();return;
+      case "close":return this.closeModal();
+      case "close-side":this.chosen="";this.sub="";break;
+      case "cancel":
+        if(this.dirty)return this.ask(t("Scartare le modifiche?","Discard changes?"),t("Le stanze di Pro restano invariate.","Your rooms in Pro will stay unchanged."),t("Scarta","Discard"),()=>this.reset());
+        return this.reset();
+      case "save":return this.save();
+      case "confirmed":this.dialogState="";return this.question.fn();
+      case "undo":return this.travel(this.history,this.future);
+      case "redo":return this.travel(this.future,this.history);
+      case "levels":this.dialogState="levels";break;
+      case "new-level":{
+        if(floors.length>=12)return;
+        const id=M.uid();return this.mutate(()=>floors.push({id,name:t("Piano ","Floor ")+floors.length,tiles:[]}),()=>{this.layer=id;this.chosen="";this.sub=""});
+      }
+      case "del-level":
+        if(floors.length===1)return;
+        return this.ask(t("Rimuovere il piano?","Remove floor?"),t("Scompariranno solo i suoi riquadri. Le stanze di Pro restano configurate.","Only tiles will disappear. Rooms in Pro will stay configured."),t("Rimuovi","Remove"),()=>this.mutate(()=>floors.splice(floors.indexOf(find(d.key)),1)));
+      case "level-up":case "level-down":{
+        const n=floors.indexOf(find(d.key));return this.swap(floors,n,action==="level-up"?-1:1);
+      }
+      case "add":
+        if(!this.editing)this.edit(d.floor);
+        this.dialogState="add";break;
+      case "all":{
+        const used=new Set(floors.flatMap(f=>f.tiles).map(x=>x.room));
+        const add=this.rooms.filter(x=>!used.has(x.id));
+        if(!add.length)return;
+        this.dialogState="";
+        let count=0;
+        this.mutate(()=>{
+          let dest=p;
+          for(const room of add){
+            let space=M.place(dest.tiles,12,6)||M.place(dest.tiles,8,6)||M.place(dest.tiles,6,4);
+            if(!space||dest.tiles.length>=24){
+              if(floors.length>=12)break;
+              dest={name:t("Piano ","Floor ")+floors.length,id:M.uid(),tiles:[]};
+              floors.push(dest);space=M.place([],12,6);
+            }
+            dest.tiles.push({...this.newTile(room),...space});count++;
+          }
+        },()=>{this.chosen="";this.sub=""});
+        return this.flash(count+t(" stanze inserite"," rooms added")+(count<add.length?t(" · Spazio esaurito"," · Map full"):""));
+      }
+      case "blank":case "new-room":{
+        const space=M.place(p.tiles,8,7)||M.place(p.tiles,8,6)||M.place(p.tiles,6,4);
+        if(!space||p.tiles.length>=24){this.dialogState="";this.render();return this.flash(t("Piano pieno. Crea un altro piano o riduci i riquadri.","Floor full. Add a floor or shrink the tiles."),true)}
+        const tile={...this.newTile(action==="blank"?null:this.rooms[i]),...space};
+        this.dialogState="";
+        this.mutate(()=>p.tiles.push(tile),()=>{this.chosen=tile.id;this.sub=""});
+        this.query('[data-tile="'+tile.id+'"]')?.scrollIntoView({block:"nearest",inline:"nearest"});this.focusInspector();return;
+      }
+      case "icon":case "color":return this.mutate(()=>r[action]=d.key);
+      case "delete":return this.ask(t("Rimuovere il riquadro?","Remove this tile?"),t("La stanza e i dispositivi rimangono in Pro.","The room and its devices stay in Pro."),t("Rimuovi","Remove"),()=>this.mutate(()=>p.tiles.splice(p.tiles.indexOf(r),1)));
+      case "up":case "down":return this.swap(r.sensors,i,action==="up"?-1:1);
+      case "remove":return this.mutate(()=>r.sensors.splice(i,1));
+      case "picks":return this.ask(t("Ripristinare gli indicatori?","Reset readings?"),t("Verranno sostituiti solo gli indicatori di questo riquadro.","Only the readings of this tile will be replaced."),t("Ripristina","Reset"),()=>this.mutate(()=>r.sensors=M.picks(byId(this.rooms,r.room))));
+      case "back":this.sub="";break;
+      case "search":this.sub="search";this.render();this.query("aside").scrollTop=0;this.query("#sensor-search").focus();return;
+      case "toggle":{
+        const val=this.query("#sensor-search").value,scroll=this.query("aside").scrollTop;
+        const pos=r.sensors.findIndex(x=>x.entity===d.key);
+        if(pos<0&&r.sensors.length>=8)return;
+        this.mutate(()=>{if(pos<0)r.sensors.push({entity:d.key,label:""});else r.sensors.splice(pos,1)});
+        this.query("#sensor-search").value=val;this.searchResults(val);this.query("aside").scrollTop=scroll;return;
+      }
+      case "export":{
+        const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(this.plan,null,2)],{type:"application/json"}));
+        a.download="smart-comfort-cartina.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return;
+      }
+      case "import":this.query("#source").click();return;
+      default:return;
+    }
+    this.render();
+  }
+  newTile(room){
+    const t=this.t;
+    const tile=room?M.fromRooms([room]).floors[0].tiles[0]:{id:M.uid(),room:"",name:t("Nuovo riquadro","New tile"),sensors:[],icon:"home"};
+    return {...tile,color:M.COLORS[this.floor.tiles.length%M.COLORS.length]};
+  }
+  focusInspector(){if(this.clientWidth<920)this.query("aside")?.scrollIntoView({block:"nearest"})}
+  swap(items,i,dir){
+    if(i<0||i+dir<0||i+dir>=items.length)return;
+    this.mutate(()=>{[items[i],items[i+dir]]=[items[i+dir],items[i]]});
+  }
+  input(el){if(el.id==="sensor-search")this.searchResults(el.value)}
+  async change(el){
+    const t=this.t,r=this.tile,field=el.dataset.field,v=el.value.trim();
+    if(!this.editing)return;
+    if(el.id==="source"){
+      const file=el.files?.[0];el.value="";if(!file)return;
+      try{
+        if(file.size>2e6)throw Error();
+        const layout=JSON.parse(await file.text());if(!M.check(layout))throw Error();
+        if(!this.editing||this.saving||!this.isConnected)return;
+        this.ask(t("Importare questa cartina?","Import this map?"),layout.floors.length+t(" piani. La bozza sarà sostituita. Salva per confermare."," floors. This will replace your draft. Save to confirm."),t("Importa","Import"),()=>this.mutate(()=>{this.plan=layout;this.chosen="";this.layer=this.plan.floors[0].id}));
+      }catch{this.flash(t("File non valido. La cartina è invariata.","Invalid file. Map unchanged."),true)}
+      return;
+    }
+    const assign=(obj,key,value)=>{
+      const prior=obj[key],ok=this.mutate(()=>obj[key]=value,null,true);
+      el.value=ok?value:prior;return ok;
+    };
+    if(field==="level")return assign(byId(this.plan.floors,el.dataset.key),"name",v);
+    if(!r)return;
+    if(field==="label")return assign(r.sensors[Number(el.dataset.i)],"label",v);
+    if(field==="custom")return this.mutate(()=>r.color=v);
+    if(field==="name")return assign(r,"name",v);
+    if(field==="room"){
+      if(r.room===v)return;
+      const linked=byId(this.rooms,v);
+      const replace=()=>this.mutate(()=>{const sample=this.newTile(linked);r.room=v;r.sensors=sample.sensors;if(linked){r.icon=sample.icon;r.name=sample.name}});
+      if(!r.sensors.length)return replace();
+      return this.ask(t("Cambiare la stanza associata?","Change linked room?"),t("Gli indicatori del riquadro saranno sostituiti. Le impostazioni di Pro non cambiano.","This replaces the readings on the tile, keeping Pro settings unchanged."),t("Cambia","Change"),replace);
+    }
+    if(field==="target"){
+      const f=byId(this.plan.floors,v),p=this.floor;
+      if(f===p||!f)return;
+      const space=M.place(f.tiles,r.w,r.h);
+      if(!space||f.tiles.length>=24){el.value=p.id;return this.flash(t("Spazio insufficiente sul piano selezionato.","Not enough free space on the selected floor."),true)}
+      return this.mutate(()=>{p.tiles.splice(p.tiles.indexOf(r),1);f.tiles.push({...r,...space});this.layer=f.id});
+    }
+    if(["x","y","w","h"].includes(field)){
+      const rect={...r,[field]:el.valueAsNumber};
+      if(!this.canFit(rect)){el.value=r[field];return this.occupied()}
+      assign(r,field,rect[field]);
+    }
+  }
+  occupied(){this.flash(this.t("Posizione occupata o fuori dalla griglia.","Position occupied or outside the grid."),true)}
+  canFit(rect){return M.fits(this.floor.tiles,rect,rect.id)}
+  keys(e){
+    if(e.key==="Enter"&&e.target.matches("input")&&e.target.id!=="sensor-search"){e.preventDefault();e.target.blur();return}
+    if(e.target.matches("input,select,textarea")||this.dialogState)return;
+    if(this.editing&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"){e.preventDefault();return this.handle(e.shiftKey?"redo":"undo",{})}
+    const node=e.target.closest("[data-tile]");if(!node)return;
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();return this.handle("pick",node.dataset)}
+    if(!this.editing)return;
+    const step={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!step)return;
+    e.preventDefault();const r=byId(this.floor.tiles,node.dataset.tile),rect={...r};
+    rect[e.shiftKey?"w":"x"]+=step[0];rect[e.shiftKey?"h":"y"]+=step[1];
+    if(!this.canFit(rect))return this.occupied();
+    this.mutate(()=>Object.assign(r,rect),()=>this.chosen=r.id);
+    this.query('[data-tile="'+r.id+'"]').focus({preventScroll:true});
+  }
+  startDrag(e){
+    const grip=e.target.closest("[data-drag]");if(!this.editing||!grip||e.button!==0||this.drag)return;
+    const el=grip.closest("[data-tile]"),grid=el.closest(".board"),tile=byId(this.floor.tiles,el.dataset.tile);
+    const css=getComputedStyle(grid),column=parseFloat(css.gridTemplateColumns)+parseFloat(css.columnGap),row=parseFloat(css.gridTemplateRows)+parseFloat(css.rowGap);
+    if(!(column>0&&row>0))return;
+    this.drag={el,tile,grid,mode:grip.dataset.drag,x:e.clientX,y:e.clientY,column,row,id:e.pointerId};
+    el.setPointerCapture(e.pointerId);
+  }
+  moving(e){
+    const a=this.drag;if(!a||e.pointerId!==a.id)return;
+    const dx=Math.round((e.clientX-a.x)/a.column),dy=Math.round((e.clientY-a.y)/a.row);
+    if(!dx&&!dy&&!a.rect)return;
+    const rect={...a.tile};
+    if(a.mode==="size"){rect.w=Math.max(6,Math.min(24-rect.x,rect.w+dx));rect.h=Math.max(4,Math.min(24-rect.y,rect.h+dy))}
+    else{rect.x=Math.max(0,Math.min(24-rect.w,rect.x+dx));rect.y=Math.max(0,Math.min(24-rect.h,rect.y+dy))}
+    a.rect=rect;a.el.classList.add("dragged");a.el.classList.toggle("collision",!this.canFit(rect));
+    a.grid.style.setProperty("--rows","24");a.el.style.cssText=this.geometry(rect);
+  }
+  finishDrag(e,cancel){
+    const a=this.drag;if(!a||e.pointerId!==a.id)return;
+    this.drag=null;
+    if(!a.rect)return;
+    if(cancel||!this.canFit(a.rect)){this.render();if(!cancel)this.occupied();return}
+    this.mutate(()=>Object.assign(a.tile,a.rect),()=>{this.chosen=a.tile.id;this.sub=""});
+  }
+}
+if(!customElements.get(tag))customElements.define(tag,Cartina);
+
+
+})();
+
 /* Smart Comfort Pro · Home Assistant panel. Local assets only. */
 (() => {
   "use strict";
@@ -84,12 +996,50 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
     return "home-outline";
   }
   const translations = {
+    gust_measured:["Sensore principale","Primary sensor"],
+    gust_alternate:["Fonte alternativa","Backup source"],
+    gust_missing:["Dato mancante","Reading missing"],
+    gust_unassigned:["Sensore non configurato","No sensor configured"],
+    gust_supplemental:["Raffiche sconosciute, verifica con allarme indipendente","Gusts unknown, independent alarm check"],
+    summerstate_disabled:["Disattivato","Disabled"],
+    summerstate_standby:["In attesa","Standby"],
+    summerstate_blocked:["Bloccato","Blocked"],
+    summerstate_wait_off:["Attesa spegnimento","Waiting for shutdown"],
+    summerstate_ventilating:["Ricambio proposto","Ventilation proposed"],
+    summerstate_wait_closed:["Attesa chiusura","Waiting for closure"],
+    summerstate_cooling:["Raffrescamento richiesto","Cooling requested"],
+    summerstate_ready:["Pronto","Ready"],
+    summerwhy_disabled:["Coordinamento disattivato nelle impostazioni","Coordination disabled in settings"],
+    summerwhy_not_summer:["Stagione diversa dall’estate","Outside the summer season"],
+    summerwhy_no_zones:["Seleziona almeno una stanza con finestre motorizzate","Select at least one room with motorized windows"],
+    summerwhy_inactive:["Modalità o consenso estivo disattivato","Summer mode or permission is off"],
+    summerwhy_conditions_unknown:["Segnali estivi incompleti","Missing summer signals"],
+    summerwhy_manual_priority:["Priorità manuale attiva o da verificare","Manual override active or unconfirmed"],
+    summerwhy_vacation:["Modalità vacanza attiva","Vacation mode is on"],
+    summerwhy_rest:["Riposo o pausa della stanza","Room resting or paused"],
+    summerwhy_safety:["Verifica protezioni e blocchi delle stanze","Check room safeguards and interlocks"],
+    summerwhy_climate_unconfirmed:["Stato o impostazioni del climatizzatore da verificare","Check air conditioner status and settings"],
+    summerwhy_wait_climate_off:["È necessario confermare lo spegnimento dei climatizzatori","Waiting for both air conditioners to report off"],
+    summerwhy_ventilation:["Priorità al ricambio d’aria","Ventilation takes priority"],
+    summerwhy_no_consent:["Manca il consenso al raffrescamento","Cooling permission missing"],
+    summerwhy_floor_active:["Impianto a pavimento attivo","Floor system active"],
+    summerwhy_windows_open:["Finestre o contatti ancora da verificare","Waiting for windows and contacts to confirm closure"],
+    summerwhy_cooldown:["Intervallo minimo tra comandi","Minimum time between commands"],
+    summerwhy_cool_request:["Richiesta di raffrescamento per le zone configurate","Cooling requested for configured zones"],
+    summerwhy_at_target:["Temperature impostate confermate","Temperature settings confirmed"],
     monitoring_only:["Solo monitoraggio","Monitoring only"], no_sensors:["Collega un sensore per iniziare","Link a sensor to get started"],
     no_actuator:["Nessun dispositivo di controllo collegato","No control device linked"],
     relative_humidity:["Umidità relativa","Relative humidity"], ventilation_requested:["Richiesta di ricambio","Ventilation requested"],
     thermal_data_missing:["Dati insufficienti per il limite termico","Insufficient data for the temperature limit"],
     room_conflict:["Un altro controllo della stanza è attivo o non disponibile","Another room controller is active or unavailable"],
-    preset_unavailable:["Modalità del ventilatore non disponibile","Fan preset unavailable"],
+    preset_unavailable:["Profilo del ventilatore non confermato. Verifica alimentazione e riscontro.","Fan preset unconfirmed. Check power and feedback."],
+    fan_recovery:["Riscontro del ventilatore in ritardo. Dopo tre tentativi verifica l’unità e usa Ricontrolla i blocchi.","Fan feedback is overdue. After three attempts, check the unit and use Recheck blocks."],
+    tank_idle:["In attesa del prossimo ciclo","Waiting for the next cycle"],
+    tank_monitoring:["Misura in corso per un’ora","Measuring performance over one hour"],
+    tank_normal:["Obiettivo raggiunto o umidità in calo","Target met or humidity falling"],
+    tank_low_yield:["Resa ridotta. Verifica il serbatoio e il flusso d’aria. Il livello dell’acqua resta da confermare.","Low performance. Check the tank and airflow. The water level is unconfirmed."],
+    tank_sensor_unavailable:["Verifica i sensori e il riscontro del deumidificatore.","Check sensors and dehumidifier feedback."],
+    tank_manual_full:["Serbatoio segnalato pieno","Tank reported full"],
     device_incompatible:["Tipo di dispositivo incompatibile","Incompatible device type"],
     room_sleep_unavailable:["Riposo della stanza non disponibile","Room rest status unavailable"],
     co2_wait:["In attesa della soglia di avvio CO₂","Waiting for the CO₂ start threshold"],
@@ -162,6 +1112,14 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       const first=!this._hass || this._hass.connection !== value?.connection || this._hass.user?.id!==value?.user?.id;
       const languageChanged=this._hass?.language!==value?.language;
       this._hass=value;
+      if(this.isConnected && this.page==="map" && !this._mapTimer){
+        this._mapTimer=setTimeout(()=>{
+          this._mapTimer=null;
+          const map=this.shadowRoot.querySelector("scp-cartina-101");
+          if(this.isConnected && map && this.data && map._accessId===this._hass?.user?.id)
+              map.sync(this);
+        },800);
+      }
       this.toggleAttribute("dark",!!value?.themes?.darkMode);
       if(!value || !this.isConnected) return;
       if(first) {this.busy=false;this.data=null;this.editor=null;this.dialogState=null;this.page="rooms";this.error="";this.notice="";this.render();this.refresh();}
@@ -177,7 +1135,7 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
         if(this.hass && !this.editor && !this.dialogState && !this.busy && !document.hidden) this.refresh(true);
       },15000);
     }
-    disconnectedCallback(){clearInterval(this.interval); this.request++; this.busy=false; this.dialogState=null;}
+    disconnectedCallback(){clearTimeout(this._mapTimer);this._mapTimer=null;clearInterval(this.interval); this.request++; this.busy=false; this.dialogState=null;}
     get english(){return /^en\b/i.test(this.hass?.language||"it");}
     tr(it,en){return this.english && en ? en : it;}
     fieldText(f,part){return this.tr(f[part],f[part+"_en"]) || "";}
@@ -225,9 +1183,24 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       }
     }
     render() {
+      const scpMap=this.shadowRoot.querySelector("scp-cartina-101");
+      if(scpMap && this.page==="map" && this.data && !this.dialogState && !this.editor &&
+         scpMap._accessId===this._hass?.user?.id && scpMap._renderLang===this._hass?.language) {
+        scpMap.sync(this);
+        const badge=this.shadowRoot.querySelector(".brand .badge, header .badge");
+        if(badge){
+          const d=this.data, blocked=["blocked","emergency","fault"].includes(d.status);
+          const offline=this.connectionError||this._hass?.connected===false;
+          badge.textContent=offline?this.tr("Dati non aggiornati","Data out of date"):
+              blocked?this.msg(d.status):!d.enabled?this.tr("Osservazione","Monitoring"):
+              d.sleep?this.tr("Riposo","Rest"):this.tr("Controllo attivo","Control on");
+          badge.className="badge "+(offline||blocked?"fault":d.sleep||!d.enabled?"neutral":"good");
+        }
+        return;
+      }
       const t=this.tr.bind(this), b=this.button.bind(this), d=this.data;
       const previous=this.shadowRoot.activeElement?.dataset;
-      const tabs=[["rooms",t("Stanze","Rooms"),"home-outline"],["settings",t("Impostazioni","Settings"),"tune-variant"],["status",t("Diagnostica","Diagnostics"),"shield-check-outline"],["info",t("Info","About"),"information-outline"]];
+      const tabs=[["rooms",t("Stanze","Rooms"),"home-outline"],["map",t("Cartina","Map"),"floor-plan"],["settings",t("Impostazioni","Settings"),"tune-variant"],["status",t("Diagnostica","Diagnostics"),"shield-check-outline"],["info",t("Info","About"),"information-outline"]];
       const locked=d&&["blocked","emergency","fault"].includes(d.status);
       const mode=d ? (locked?this.msg(d.status):d.sleep ? t("Riposo","Rest") : d.enabled ? t("Controllo attivo","Control on") : t("Osservazione","Monitoring")):"";
       const top=`<header class="shell"><div class="wrap"><div class="bar top"><div class="brand">
@@ -239,8 +1212,14 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       const errors=this.error ? `<div class="notice fault" role="alert">${esc(this.error)} ${this.editor?b("reload",t("Scarta e ricarica","Discard and reload")):b("refresh",t("Riprova","Retry"))}</div>`:"";
       const feedback=this.notice?`<div role="status" class="notice good bar">${esc(this.notice)}${b("dismiss",t("Chiudi","Dismiss"),{ico:"close",onlyIcon:true,kind:"plain tight"})}</div>`:"";
       const body=!d?(this.error?"":`<div class="loading" role="status">${t("Caricamento delle stanze…","Loading rooms…")}</div>`)
-        :this.editor ? this.form() : this.page==="info"?this.info():this.page==="status"?this.diagnostics():this.overview();
+        :this.editor ? this.form() : this.page==="map"?'<scp-cartina-101></scp-cartina-101>':this.page==="info"?this.info():this.page==="status"?this.diagnostics():this.overview();
       this.shadowRoot.innerHTML=`<style>${CSS}</style>${top}<main class="wrap">${preview}${errors}${feedback}${this.busy?`<p class="notice neutral" role="status">${t("Operazione in corso…","Processing…")}</p>`:""}${body}</main><dialog aria-labelledby="dialog-title"></dialog>`;
+      const scpNewMap=this.shadowRoot.querySelector("scp-cartina-101");
+      if(scpNewMap){
+        scpNewMap._accessId=this._hass?.user?.id;
+        scpNewMap._renderLang=this._hass?.language;
+        scpNewMap.sync(this);
+      }
       if(previous?.action) {
         const button=Array.from(this.shadowRoot.querySelectorAll("button[data-action]")).find(n=>n.dataset.action===previous.action && n.dataset.key===previous.key);
         if(button)button.focus({preventScroll:true});
@@ -248,9 +1227,18 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
         this.shadowRoot.getElementById("field-"+previous.field)?.focus({preventScroll:true});
       }
     }
+    handoffNotice() {
+      const d=this.data;
+      if(!d?.config?.global?.handoff_switch||d.legacy_observing!==true||d.blocks?.includes("legacy_conflict"))return "";
+      return `<aside class="notice">${this.tr("Smart Comfort originale rilevato. Interruttore spento e modalità di osservazione confermata. Pro verifica entrambe le condizioni prima di inviare comandi.",
+        "Original Smart Comfort detected. Its switch is off and observation mode is confirmed. Pro checks both conditions before sending commands.")}</aside>`;
+    }
     blockers(blocks) {
       if(!Array.isArray(blocks)||!blocks.length) return "";
-      return `<aside class="notice alert"><strong>${this.tr("Verifiche richieste","Checks needed")}</strong>${blocks.map(m=>`<p>${esc(this.msg(m))}</p>`).join("")}</aside>`;
+      const describe=m=>m==="legacy_conflict"&&this.data?.config?.global?.handoff_switch?
+        this.tr("Conflitto con Smart Comfort originale. Pro resta in osservazione. L’interruttore dell’originale deve essere spento e la sua modalità di osservazione deve risultare confermata.",
+                "Conflict with the original Smart Comfort. Pro stays in observation mode. The original controller’s switch must be off and its observation mode must be confirmed."):this.msg(m);
+      return `<aside class="notice alert"><strong>${this.tr("Verifiche richieste","Checks needed")}</strong>${blocks.map(m=>`<p>${esc(describe(m))}</p>`).join("")}</aside>`;
     }
     overview() {
       const t=this.tr.bind(this), b=this.button.bind(this), d=this.data, rooms=d.config.rooms;
@@ -263,7 +1251,7 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
         ${count && d.enabled?b(d.sleep?"resume":"sleep",d.sleep?t("Riprendi","Resume"):t("Riposo","Rest"),{ico:d.sleep?"play":"weather-night",disabled:this.connectionError}):""}
         ${count?b("new",t("Aggiungi stanza","Add room"),{ico:"plus",kind:"primary",disabled:d.enabled||this.connectionError}):""}</div>`;
       return `<div class="bar intro"><div><h2>${t("Le tue stanze","Your rooms")}</h2><p class="sub">${sub}</p></div>${actions}</div>
-        <div class="section">${this.blockers(d.blocks)}</div>
+        <div class="section">${this.blockers(d.blocks)}${this.handoffNotice()}</div>
         ${count?`<section class="rooms">${rooms.map(r=>this.room(r,d.rooms?.[r.id]||{})).join("")}</section>`
         :`<div class="card empty"><span class="mark">${icon("home-outline")}</span><h3>${t("Aggiungi la prima stanza","Add your first room")}</h3>
           <p>${t("Basta il nome della stanza. Aggiungi i sensori e i dispositivi che hai già.","Start with a room name. Add the sensors and devices you already have.")}</p>
@@ -313,22 +1301,51 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
           ${detail?`<small class="hint">${esc(detail)}</small>`:""}</div>
           ${b("edit",t("Configura","Configure"),{key:room.id,kind:"plain tight",ico:"pencil-outline",extra:`aria-label="${esc(t("Configura ","Configure ")+room.name)}"`})}
         </div>
+        ${r.tank_diagnostic==="low_yield"?`<p class="notice alert">${esc(this.msg("tank_low_yield"))}</p>`:""}
         ${room.window_type==="manual_unmonitored"?`<div class="manual">
           <small>${t("Finestra manuale","Manual window")} · ${r.window_active===true?t("aperta","open"):r.window_active===false?t("chiusa","closed"):t("da verificare","unconfirmed")}</small>
           <div class="row">${b("window_open",t("È aperta","It is open"),{key:room.id,disabled:this.connectionError})}${b("window_closed",t("È chiusa","It is closed"),{key:room.id,disabled:this.connectionError})}</div>
           <small>${t("Conferma facoltativa, senza motore.","Optional confirmation. No motor control.")}</small>
         </div>`:""}</article>`;
     }
+    systemDetails(row) {
+      const d=this.data,t=this.tr.bind(this),w=d.weather_status,s=d.summer;
+      const yesNo=value=>value===true?t("Sì","Yes"):value===false?t("No","No"):t("Da verificare","Unconfirmed");
+      const cards=[];
+      if(w){
+        const gust=validNumber(w.gust_kmh)?this.number(w.gust_kmh)+" km/h":"—";
+        cards.push(`<article class="card"><h3>${t("Protezioni meteo","Weather safeguards")}</h3>
+          <dl>${row(t("Pericolo meteo","Weather hazard"),yesNo(w.danger))}
+          ${row(t("Raffiche","Wind gusts"),gust)}
+          ${row(t("Fonte del dato","Reading source"),w.gust_source?this.msg("gust_"+w.gust_source):"—")}</dl></article>`);
+      }
+      if(s){
+        cards.push(`<article class="card"><h3>${t("Coordinamento estivo","Summer coordination")}</h3>
+          <dl>${row(t("Stato","Status"),this.msg("summerstate_"+s.status))}
+          ${row(t("Motivo","Reason"),this.msg("summerwhy_"+s.reason))}
+          ${row(t("Ricambio vantaggioso","Beneficial air exchange"),yesNo(s.natural))}</dl></article>`);
+      }
+      if(validNumber(d.retired_regulators)){
+        cards.push(`<article class="card wide"><h3>${t("Igrostati","Hygrostats")}</h3>
+          <dl>${row(t("Igrostati generici disabilitati e non caricati","Disabled and unloaded generic hygrostats"),this.number(d.retired_regulators,0))}</dl>
+          <small>${t("Il conteggio include solo gli igrostati in conflitto di cui Home Assistant conferma la disattivazione.","Only conflicting hygrostats confirmed disabled by Home Assistant are counted.")}</small></article>`);
+      }
+      return cards.join("");
+    }
     diagnostics() {
       const d=this.data,t=this.tr.bind(this),b=this.button.bind(this);
       const stamp=new Date(d.updated);
       const stampLabel=Number.isFinite(stamp.getTime()) ? stamp.toLocaleString(this.english?"en-GB":"it-IT") : "—";
       const row=(k,v)=>`<dt>${esc(k)}</dt><dd>${esc(v||"—")}</dd>`;
-      const list=d.config.rooms.map(room=>{
+      const list=this.handoffNotice()+this.systemDetails(row)+d.config.rooms.map(room=>{
         const m=d.rooms?.[room.id]||{};
         const value=(n,unit)=>validNumber(n)?this.number(n)+" "+unit:"—";
         return `<article class="card"><h3>${esc(room.name)}</h3><p>${esc(this.msg(m.state))} · ${esc(this.msg((this.english?m.reason_code:null)||m.reason||m.reason_code))}</p>
           ${this.blockers(m.blocks)}
+          ${m.summer_status?`<p>${t("Coordinamento estivo","Summer coordination")} · ${esc(this.msg("summerstate_"+m.summer_status))}</p>`:""}
+          ${room.vmc_profile==="paired"?`<p>${t("VMC condivisa","Shared ventilation")} · ${room.vmc_spike?t("Stanza di riferimento per l’estrazione","Reference room for extraction"):t("Seconda stanza","Second room")}</p>`:""}
+          ${room.dehumidifiers?.length?`<p>${t("Igrostato Pro","Pro hygrostat")} · ${(room.hygrostat??d.config.global.hygrostat)?t("Abilitato","Enabled"):t("Disabilitato","Disabled")}</p>`:""}
+          ${m.tank_diagnostic?`<p class="${["low_yield","sensor_unavailable","manual_full"].includes(m.tank_diagnostic)?"notice alert":"sub"}"><strong>${t("Resa del deumidificatore","Dehumidifier performance")}</strong> · ${esc(this.msg("tank_"+m.tank_diagnostic))}</p>`:""}
           ${m.opening_notice?`<p class="notice alert">${t("Apertura automatica sospesa","Automatic opening suspended")} · ${esc(this.msg(m.opening_notice))}. ${t("Gli altri dispositivi possono rispondere ai sensori disponibili.","Other devices can respond to the available sensors.")}</p>`:""}
           <dl>${row(t("Stagione","Season"),this.msg(m.season))}${row(t("Fase","Phase"),this.msg(m.phase))}${row(t("Cicli completati","Cycles completed"),this.number(m.cycles,0))}${Object.keys(m.positions||{}).length>1?Object.entries(m.positions).map(([id,position])=>row(t("Apertura · ","Opening · ")+this.entityName(id),value(position,"%"))).join(""):row(t("Apertura proposta","Proposed opening"),value(m.position,"%"))}${row(t("Durata","Duration"),value(m.duration,"min"))}${row(t("Pausa","Pause"),value(m.pause,"min"))}
           ${row(t("Temperatura","Temperature"),value(m.temperature,"°C"))}${row(t("Setpoint in lettura","Read-only setpoint"),value(m.setpoint,"°C"))}${row(t("Margine termico","Temperature margin"),value(m.margin,"°C"))}</dl></article>`
@@ -339,7 +1356,7 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
         <div class="section">${this.blockers(d.blocks)}</div><section class="log"><article class="card wide"><h3>${esc(this.msg(d.status)||"—")}</h3>
         <p>${t("La temperatura è un vincolo. Gli obiettivi sono umidità relativa, umidità assoluta e CO₂. Il termostato viene letto senza modificarne il setpoint.","Temperature constrains decisions. Goals are relative humidity, absolute humidity and CO₂. The thermostat setpoint is read only.")}</p>
         <div class="row">${this.control()}${b("reset",t("Ricontrolla i blocchi","Recheck blocks"),{disabled:this.connectionError})}
-        ${d.enabled?b(d.sleep?"resume":"sleep",d.sleep?t("Riprendi","Resume"):t("Riposo","Rest"),{disabled:this.connectionError}):""}</div></article>${list}${report}</section>`;
+        ${d.enabled?b(d.sleep?"resume":"sleep",d.sleep?t("Riprendi","Resume"):t("Riposo","Rest"),{disabled:this.connectionError}):""}</div>${!this.readonly&&d.blocks?.includes("legacy_conflict")?`<details><summary>${t("Importa abbinamenti per l’osservazione","Import observation mappings")}</summary><label>${t("File JSON locale di Smart Comfort Pro","Local Smart Comfort Pro JSON file")}<input type="file" id="observe-import" accept=".json,application/json"></label></details>`:""}</article>${list}${report}</section>`;
     }
     info() {
       const t=this.tr.bind(this);
@@ -559,10 +1576,18 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       if(f.key==="protected_rain") return x.window_type==="motorized";
       if(["covers","shutters"].includes(f.key)) return x.window_type==="motorized" || x[f.key]?.length;
       if(f.key==="contacts") return ["manual_contact","motorized"].includes(x.window_type)||x.contacts?.length;
+      if(f.key==="vmc_profile")return !!x.vmc_selector||x.vmc_profile==="paired";
+      if(f.key==="vmc_sequences")return x.vmc_profile==="paired"||!!x.vmc_sequences?.length;
       if(["vmc_low","vmc_high","vmc_extract","vmc_spike"].includes(f.key))return !!x.vmc_selector;
+      if(f.key==="vmc_reselect")return !!(x.vmc_selector||x.vmc_reselect);
       if(["vmc_guards","vmc_relays"].includes(f.key))return !!x.vmc_selector||x[f.key]?.length;
-      if(["fan_low","fan_high","fan_off"].includes(f.key))return x.fan_mode==="preset";
-      if(f.key==="fan_mode")return !!x.fans?.length||x.fan_mode==="preset";
+      const preset=["preset","preset_power"].includes(x.fan_mode);
+      if(["fan_low","fan_high","fan_off"].includes(f.key))return preset;
+      if(f.key==="fan_mode")return !!x.fans?.length||preset;
+      if(f.key==="fan_power_switches")return x.fan_mode==="preset_power"||!!x.fan_power_switches?.length;
+      if(f.key==="dehum_role")return !!x.dehumidifiers?.length||["primary","auxiliary"].includes(x.dehum_role);
+      if(f.key==="dehum_yield_sensor")return !!(x.dehumidifiers?.length||x.dehum_yield_sensor||x.dehum_yield_humidity_sensor);
+      if(f.key==="dehum_yield_humidity_sensor")return !!(x.dehum_yield_sensor||x.dehum_role==="auxiliary"||x.dehum_yield_humidity_sensor);
       if(f.key==="fan_feedback")return !!x.fans?.length||x.fan_feedback?.length;
       if(f.key==="dehum_feedback")return !!x.dehumidifiers?.length||x.dehum_feedback?.length;
       if(this.editor.scope==="room" && ["Inverno","Estate"].includes(f.group)){
@@ -613,12 +1638,54 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       const source=f.inherit?inherited?`<small class="source">${t("Come la casa","Home setting")}</small>`:
         this.readonly?`<small>${t("Personalizzato","Override")}</small>`:
         b("inherit",t("Ripristina valore casa","Reset to home setting"),{key,kind:"inherit plain"}):"";
-      const help=["control_mode","presence_mode"].includes(key)?this.scheduleHint(key,value):hint?`<small>${esc(hint)}</small>`:"";
+      let help=["control_mode","presence_mode"].includes(key)?this.scheduleHint(key,value):hint?`<small>${esc(hint)}</small>`:"";
+      if(key==="fan_feedback"&&e.target.fan_mode==="preset_power"){
+        const name=id=>id?esc(this.entityName(id)):t("Da collegare","Not linked");
+        help=`<small>${t("Collega un riscontro indipendente per ogni ventilatore. Controlla gli abbinamenti prima di salvare.","Link independent feedback for each fan. Check the assignments before saving.")}</small>`+
+          (e.target.fans||[]).map((fan,i)=>`<div class="ordered"><strong>${i+1}. ${name(fan)}</strong>
+            <small>${t("Alimentazione","Power")} · ${name(e.target.fan_power_switches?.[i])}</small>
+            <small>${t("Riscontro","Feedback")} · ${name(value?.[i])}</small></div>`).join("");
+      }
+      if(key==="vmc_reselect"&&value) help+=`<small>${e.target.vmc_profile==="paired"?
+        t("Metti per primo il relè di marcia. Se resta spento dopo 6 ore senza cambi né sequenze, Pro può richiedere l’automazione abbinata alla modalità attuale. Le sue condizioni restano attive.","List the run relay first. If it is off after six hours without changes or sequences, Pro can request the automation paired with the current mode. Its conditions still apply."):
+        t("Metti per primo il relè di marcia. Se è spento e sono passate 6 ore senza cambi, Pro può richiedere di nuovo la modalità selezionata. Il riavvio dipende dal dispositivo.","List the run relay first. If it is off after six hours without changes, Pro can request the selected mode again. Restart depends on the device.")}</small>`;
+      if(key==="vmc_profile"&&value==="paired"){
+        const pair=e.config.rooms.filter(r=>r.vmc_profile==="paired"&&r.vmc_selector===e.target.vmc_selector);
+        const ready=pair.length===2&&pair.filter(r=>r.vmc_spike).length===1;
+        help+=`<small>${t("Abbina due stanze allo stesso selettore. Attiva l’estrazione per aumento rapido in una sola stanza.","Pair two rooms with the same selector. Enable rapid-rise extraction in exactly one room.")}</small>
+          <small class="${ready?"":"bad"}">${ready?t("Stanza di riferimento","Reference room")+" · "+esc(pair.find(r=>r.vmc_spike).name):t("Abbinamento incompleto. La VMC resta al minimo se le protezioni lo consentono.","Incomplete pairing. Ventilation stays on low when safeguards allow.")}</small>`;
+      }
+      if(key==="vmc_sequences"&&e.target.vmc_profile==="paired"){
+        const labels=[t("Minimo","Low"),t("Massimo","High"),t("Estrazione","Extract")];
+        help+=labels.map((label,i)=>`<small>${label} · ${value?.[i]?esc(this.entityName(value[i])):t("Da collegare","Not linked")}</small>`).join("");
+      }
+      if(key==="hygrostat") help+=`<small>${t("Regola i deumidificatori abbinati rispettando le pause del compressore e il blocco del serbatoio. Gli igrostati esterni che possono comandare lo stesso apparecchio vanno indicati tra i controlli incompatibili.","Controls linked dehumidifiers while respecting compressor delays and tank lockout. List external hygrostats that can control the same device under conflicting controllers.")}</small>`;
+      if(key==="summer_coordination"){
+        const links=e.fields.filter(f=>f.group==="Estate"&&f.type==="entity"&&f.key.startsWith("summer_"));
+        const count=links.filter(f=>e.target[f.key]).length;
+        help+=`<small>${t("Collegamenti estivi","Summer connections")} · ${count}/${links.length}. ${t("Nella sezione Estate di ogni stanza scegli quali finestre coordinare.","Select the windows to coordinate under Summer in each room.")}</small>`;
+      }
+      if(key==="summer_zone"&&value&&!e.config.global.summer_coordination)help+=`<small>${t("Il coordinamento estivo della casa è disattivato.","Summer coordination is disabled for this home.")}</small>`;
+      if(key==="gust_policy"&&value==="supplemental")help+=`<small>${t("Il vento medio non sostituisce le raffiche. Un sensore non disponibile o con unità errate continua a bloccare le aperture.","Average wind speed cannot replace a gust reading. An unavailable sensor or invalid units still block openings.")}</small>`;
+      if(key==="dehum_yield_sensor"&&(value||e.target.dehum_role==="auxiliary")) help+=`<small>${t("Dopo un’ora di funzionamento, Pro segnala una resa ridotta se l’umidità rimane sopra l’obiettivo e cala meno di 0,3 g/m³. L’avviso non arresta il dispositivo.","After an hour of operation, Pro warns if humidity is above target and has dropped by less than 0.3 g/m³. The warning does not stop the device.")}</small>`;
       return `<div class="field ${wide?"wide":""}">${control}<div class="inherit-line">${source}</div>${help}</div>`;
     }
     dirty(key,val) {
       if(!this.editor || this.readonly) return;
       const e=this.editor;
+      // Keep each motor with its own power supply and feedback on reorder or removal.
+      if(key==="fans"&&Array.isArray(val)&&e.target.fan_mode==="preset_power"){
+        const prior=e.target.fans||[];
+        for(const paired of ["fan_power_switches","fan_feedback"]){
+          const links=e.target[paired]||[], retained=[];
+          for(const fan of val){
+            const index=prior.indexOf(fan);
+            if(index<0||!links[index])break;
+            retained.push(links[index]);
+          }
+          e.target[paired]=retained;
+        }
+      }
       if(val===undefined) delete e.target[key]; else e.target[key]=val;
       if(key==="covers")this.trimLimits(e.target);
       if(["fans","covers","dehumidifiers","vmc_selector"].includes(key))this.trimGoals(e.target);
@@ -640,7 +1707,71 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       this.dirty(key,value);
       if(f.inherit) node.closest(".field").querySelector(".inherit-line").innerHTML=this.button("inherit",this.tr("Ripristina valore casa","Reset to home setting"),{key,kind:"inherit plain"});
     }
+    async importObservation(file) {
+      const t=this.tr.bind(this), d=this.data;
+      if (!file || this.readonly || !d.blocks?.includes("legacy_conflict")) return;
+      try {
+        if (file.size>65536) throw Error();
+        const spec=JSON.parse(await file.text()), config=clone(d.config), names=[];
+        if(spec.format!=="scp-observation-1" || !Array.isArray(spec.rooms) || !spec.rooms.length)throw Error();
+        if (spec.coordination) {
+          if(spec.base_revision!==d.revision || !d.config.rooms.length)throw Error();
+          const fields=["summer_coordination","summer_ac_day","summer_ac_night","summer_mode_sensor",
+            "summer_enabled_sensor","summer_vacation_sensor","summer_cooling_consent","summer_floor_off",
+            "summer_air_benefit","summer_saving_flag","summer_manual_lock","weather_alarm","weather_descriptions",
+            "gust_fallback_sensor","gust_policy","handoff_switch","presence_sensors"];
+          for (const [k,v] of Object.entries(spec.require_house||{}))
+            if(!has(config.global,k)||JSON.stringify(config.global[k])!==JSON.stringify(v))throw Error();
+          for(const [k,v] of Object.entries(spec.coordination)){
+            if(!fields.includes(k))throw Error();
+            config.global[k]=v;
+          }
+        }
+        if(spec.sleep_mirror){
+          if(config.global.sleep_mirror && config.global.sleep_mirror!==spec.sleep_mirror) throw Error();
+          config.global.sleep_mirror=spec.sleep_mirror;
+        }
+        const keys=["fan_mode","fan_feedback","fan_power_switches","fan_off","fan_low","fan_high","dehum_role","dehum_yield_sensor","dehum_yield_humidity_sensor","vmc_reselect","vmc_profile","vmc_sequences","vmc_spike","summer_zone"];
+        for(const row of spec.rooms){
+          const room=config.rooms.find(r=>r.name===row.name);
+          if(!room || !row.set || names.includes(row.name))throw Error();
+          for(const [key,value] of Object.entries(row.expect||{})){
+            if(!has(room,key)||JSON.stringify(room[key])!==JSON.stringify(value))throw Error();
+          }
+          for(const [key,value] of Object.entries(row.set)){
+            if(!keys.includes(key))throw Error();
+            room[key]=value;
+          }
+          if(row.conflict)room.room_conflict_entities=[...new Set([...(room.room_conflict_entities||[]),row.conflict])];
+          names.push(room.name);
+        }
+        if(spec.auxiliary){
+          const a=spec.auxiliary,main=config.rooms.find(r=>r.name===a.primary&&r.dehum_role==="primary");
+          const reference=config.rooms.find(r=>r.name===a.reference);
+          if(!main||!reference?.thermostat||!main.dehumidifiers?.length||config.rooms.some(r=>r.name===a.name||r.id===a.id))throw Error();
+          config.rooms.push({id:a.id,name:a.name,air_group:main.air_group,window_type:"none",
+            temperature_sensor:a.temperature_sensor,humidity_sensor:a.humidity_sensor,thermostat:reference.thermostat,
+            dehumidifiers:main.dehumidifiers,dehum_feedback:main.dehum_feedback,dehum_role:"auxiliary",
+            tank_sensor:main.tank_sensor,room_conflict_entities:main.room_conflict_entities,
+            dehum_yield_sensor:a.dehum_yield_sensor,dehum_yield_humidity_sensor:a.dehum_yield_humidity_sensor});
+          names.push(a.name);
+        }
+        if(this.readonly||this.data.revision!==d.revision)throw Error();
+        this.confirm(t("Importare gli abbinamenti in Pro?","Import mappings into Pro?"),
+          (spec.coordination?t("Abbinamenti meteo, raffrescamento estivo e VMC. ","Weather, summer cooling and ventilation mappings. "):"")+
+          (spec.coordination?.handoff_switch?t("Pro leggerà le presenze e l’interruttore dell’originale senza azionarlo. ","Pro will read occupancy and the original controller’s switch without operating it. "):"")+
+          t("Solo osservazione. Stanze interessate","Observation only. Rooms affected")+" · "+names.join(", "),
+          t("Salva in Pro","Save in Pro"),()=>{
+            if(this.readonly||this.data.revision!==d.revision||!this.data.blocks?.includes("legacy_conflict"))return this.refresh();
+            return this.submit({config},t("Abbinamenti salvati in osservazione.","Mappings saved in observation mode."));
+          },false);
+      } catch {
+        this.error=t("Il file non corrisponde alla configurazione attuale. Nessuna modifica.","File does not match the current configuration. No changes made.");
+        this.render();
+      }
+    }
     change(node) {
+      if(node.id==="observe-import"){const file=node.files?.[0];node.value="";return this.importObservation(file);}
       if(node.id==="group-picker"){this.goGroup(node.value);return;}
       if(this.dialogState?.kind==="pick" && node.dataset.entity) {
         const d=this.dialogState,key=node.dataset.entity;
@@ -694,7 +1825,19 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       const field=k=>e.fields.find(f=>f.key===k);
       if(room) {
         this.trimGoals(room);
-        if(room.fan_mode==="preset" && room.fans?.some(id=>!id.startsWith("fan.")))return fail(field("fan_mode"),t("Le modalità predefinite richiedono entità fan. Per gli interruttori scegli accensione e spegnimento.","Presets require fan entities. For switches, select on and off."));
+        if(["preset","preset_power"].includes(room.fan_mode) && room.fans?.some(id=>!id.startsWith("fan.")))return fail(field("fan_mode"),t("Le modalità predefinite richiedono entità fan. Per gli interruttori scegli accensione e spegnimento.","Presets require fan entities. For switches, select on and off."));
+        if(room.fan_mode==="preset_power"){
+          if(!room.fans?.length)return fail(field("fans"),t("Scegli un ventilatore.","Choose a fan."));
+          if(room.fan_power_switches?.length!==room.fans.length)return fail(field("fan_power_switches"),t("Abbina un interruttore di alimentazione a ciascun ventilatore.","Pair one power switch with each fan."));
+          if(room.fan_feedback?.length!==room.fans.length||room.fan_feedback.some(id=>room.fans.includes(id)||room.fan_power_switches.includes(id)))return fail(field("fan_feedback"),t("Abbina un riscontro indipendente a ciascun ventilatore.","Pair independent feedback with each fan."));
+        }else if(room.fan_power_switches?.length)return fail(field("fan_power_switches"),t("Rimuovi le alimentazioni o scegli il profilo con alimentazione separata.","Remove power switches or choose the separate power profile."));
+        if(room.vmc_reselect&&(!room.vmc_selector||!room.vmc_guards?.length||!room.vmc_relays?.length))return fail(field("vmc_reselect"),t("Per la riselezione collega il selettore, i consensi e il relè di marcia.","To reselect a mode, link the selector, permissives and run relay."));
+        if(["primary","auxiliary"].includes(room.dehum_role)){
+          if(!room.dehumidifiers?.length)return fail(field("dehumidifiers"),t("Collega il deumidificatore condiviso.","Link the shared dehumidifier."));
+          if(!room.temperature_sensor||!room.humidity_sensor)return fail(field(!room.temperature_sensor?"temperature_sensor":"humidity_sensor"),t("Per questo ruolo servono temperatura e umidità della stanza.","This role requires room temperature and humidity."));
+          if(room.dehum_role==="auxiliary"&&!room.thermostat)return fail(field("thermostat"),t("Per la stanza ausiliaria collega un termostato o un setpoint.","Link a thermostat or setpoint for the auxiliary room."));
+        }
+        if(room.dehum_yield_sensor&&room.dehum_yield_sensor===room.dehum_yield_humidity_sensor)return fail(field("dehum_yield_humidity_sensor"),t("Scegli sensori distinti per umidità assoluta e relativa.","Use separate sensors for absolute and relative humidity."));
         if(room.window_type==="motorized"&&!room.covers?.length)return fail(field("covers"),t("Associa almeno una finestra motorizzata.","Link at least one motorized window."));
         if(room.protected_rain&&!room.shutters?.length)return fail(field("shutters"),t("Per il ricambio protetto abbina una tapparella a ogni finestra.","Sheltered ventilation needs a shutter for each window."));
         if(room.window_type==="manual_contact"&&!room.contacts?.length)return fail(field("contacts"),t("Associa un contatto finestra.","Link a window contact."));
@@ -767,6 +1910,11 @@ input[type=radio]{flex:none;width:18px!important;min-height:18px!important}
       }).join("") + (matched.length>200?`<p>${t("Affina la ricerca per vedere altri risultati.","Narrow the search to see other results.")}</p>`:matched.length?"":`<p>${t("Nessuna entità compatibile.","No matching entity.")}</p>`);
     }
     navigate(page) {
+      const dashboard=this.shadowRoot.querySelector("scp-cartina-101");
+      if(dashboard && dashboard.saving)return;
+      if(dashboard?.dirty && this.page!==page && !window.confirm(this.tr(
+        "Uscire senza salvare le modifiche alla cartina?",
+        "Leave without saving your map changes?")))return;
       const change=()=>{
         this.editor=null;this.notice="";if(!this.connectionError)this.error="";
         this.page=page;
