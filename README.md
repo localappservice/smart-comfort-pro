@@ -6,15 +6,27 @@
 
 After a shower, the bathroom needs to dry out. During a long meeting, the study needs fresh air. Smart Comfort Pro lets you give each room a different target and decide which devices may help reach it.
 
-[**Add to HACS**](https://my.home-assistant.io/redirect/hacs_repository/?owner=localappservice&repository=smart-comfort-pro&category=integration) · [Download 0.9.3](https://github.com/localappservice/smart-comfort-pro/releases/latest) · [Guida in italiano](#italiano) · [Feedback](https://github.com/localappservice/smart-comfort-pro/issues)
+[**Add to HACS**](https://my.home-assistant.io/redirect/hacs_repository/?owner=localappservice&repository=smart-comfort-pro&category=integration) · [Download 1.0.1](https://github.com/localappservice/smart-comfort-pro/releases/tag/v1.0.1) · [Guida in italiano](#italiano) · [Feedback](https://github.com/localappservice/smart-comfort-pro/issues)
 
-**Version 0.9.3** · Free for personal use · English and Italian · Runs locally
+**Version 1.0.1** · Free for personal use · English and Italian · Runs locally
 
-> **Before installing** — Built and tested against the official Home Assistant Core **2026.12.3** image on **amd64 / arm64** with CPython **3.14** and musl. Check your system information before downloading. Other Python versions, 32-bit systems and glibc builds are outside this release’s tested targets.
+> **Check compatibility first.** This release targets Home Assistant Core **2026.12.3** on **amd64** or **arm64**, with CPython **3.14** and musl. Check the Core image and architecture before updating. Other ABIs, glibc and 32-bit systems require a separate build.
+
+## New in 1.0.1 · A map of your home
+
+Open **Smart Comfort Pro → Map** as an administrator. The first layout uses your existing rooms. Choose **Edit map → Add room** for new rooms or create a custom tile with the readings you want. Drag a title to move a tile, resize it from the corner, then adjust the color, furniture icon and labels.
+
+![Illustrated floor plan with six example rooms and simulated air readings](docs/screenshots/map.png)
+
+*Illustration with simulated data. The room editor below shows an empty configuration.*
+
+Use **All floors** to see the entire home or **List** for detailed readings and targets on a phone. Each floor supports up to 24 tiles, each tile up to eight readings. A dash means a reading is unavailable. The map shows readings and status only. Removing a tile leaves room settings and devices unchanged.
+
+Choose **Save map** to share the layout across your administrator devices. Home Assistant stores the map locally. Exported JSON can contain room names and entity IDs. Keep exported maps private.
 
 ![Device selection in a new room, showing windows, shutters, fans, mechanical ventilation and dehumidifiers](https://raw.githubusercontent.com/localappservice/smart-comfort-pro/main/docs/screenshots/devices.jpg)
 
-*The room editor in Italian. Each room uses the devices you select. Screenshots show an empty configuration.*
+*The room editor in Italian. Each room uses the devices you select. The setup screens show an empty configuration.*
 
 ## What it does automatically
 
@@ -62,7 +74,8 @@ Back up Home Assistant first. This is an independent community integration distr
 
 - **Local operation.** The engine runs inside Home Assistant. Room settings stay on your installation. Smart Comfort Pro requires no separate server, account, subscription or activation key. Your devices may have their own connectivity requirements.
 - **Safety.** Keep independent rain, wind and physical protections active. Missing safety feedback can block affected movements. Manual windows need position feedback or confirmation. Rooms sharing a device may pause together.
-- **Control modes.** Monitoring sends no new device commands and leaves devices in their current positions. Previously enabled control can resume after a restart. The original Smart Comfort integration blocks active control, even if its entry is disabled. Check for competing third-party automations separately.
+- **Control modes.** New installations and upgrades from the previous controller version start in monitoring mode. Review Diagnostics and confirm that only one controller can operate each device. Monitoring sends no new device commands. After an ordinary restart the same version can resume previously enabled control if its checks pass. A paired trial requires a fresh supervised handover. Never disable independent safety interlocks.
+
 - **Device support.** Match fan presets and real device feedback. Some fans report “on” with an “off” preset. Humidistats must support dehumidification. Check the tank sensor, minimum run time and compressor pause before use.
 - **Scope.** Results depend on sensors, outdoor conditions and available equipment. The integration does not assess every pollutant or replace alarms and dedicated safety systems.
 
@@ -72,9 +85,19 @@ Back up Home Assistant first. This is an independent community integration distr
 
 Dopo la doccia, per esempio, puoi usare un sensore di umidità e un aspiratore collegati a Home Assistant per avviare l’estrazione in bagno. In uno studio con CO₂ elevata puoi affidare il ricambio alla VMC o a una finestra motorizzata. Se fuori l’aria contiene più acqua, il confronto dell’umidità assoluta aiuta a capire se aprire conviene. Con le finestre confermate chiuse, il sistema può usare un deumidificatore rispettando le pause del compressore.
 
+### Novità della 1.0.1 · Cartina della casa
+
+Apri **Smart Comfort Pro → Cartina** come amministratore. La disposizione iniziale usa le stanze già configurate. In **Modifica cartina → Aggiungi stanza** puoi inserire le stanze mancanti o creare riquadri liberi con altri sensori. Trascina il titolo per spostare un riquadro, usa l’angolo per ridimensionarlo e personalizza il colore, l’arredo e le etichette.
+
+![Cartina illustrativa con sei stanze e dati simulati](docs/screenshots/map.png)
+
+**Tutta la casa** mostra tutti i piani. **Elenco** mostra anche gli obiettivi e facilita la lettura sul telefono. Puoi usare fino a 24 riquadri per piano e otto indicatori per riquadro. Un trattino segnala una lettura assente. La cartina visualizza soltanto i dati. Rimuovere un riquadro lascia invariati i dispositivi e le impostazioni della stanza.
+
+Con **Salva cartina** conservi la disposizione in Home Assistant per gli amministratori della casa. I file JSON esportati possono contenere nomi di stanze e identificativi delle entità. Conservali in privato.
+
 ### Installazione e prima prova
 
-La versione 0.9.3 è gratuita per uso personale. Verifica di usare l’immagine ufficiale di Core **2026.12.3** su **amd64 / arm64** con Python **3.14** e musl. Fai un backup prima di installare o aggiornare.
+La versione 1.0.1 è gratuita per uso personale. Verifica di usare l’immagine ufficiale di Core **2026.12.3** su **amd64 / arm64** con Python **3.14** e musl. Fai un backup prima di installare o aggiornare.
 
 1. [Aggiungi Smart Comfort Pro ad HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=localappservice&repository=smart-comfort-pro&category=integration). In alternativa apri **HACS → ⋮ → Repository personalizzati**, inserisci `https://github.com/localappservice/smart-comfort-pro`, seleziona **Integrazione** e scarica Smart Comfort Pro.
 2. Riavvia Core. In **Impostazioni → Dispositivi e servizi → Aggiungi integrazione** cerca **Smart Comfort Pro**. Apri il pannello laterale come amministratore.
@@ -83,7 +106,9 @@ La versione 0.9.3 è gratuita per uso personale. Verifica di usare l’immagine 
 5. In **Orari e ricambio** scegli una fascia oraria, il programma stagionale o il controllo sempre attivo. Puoi vincolarlo alla presenza o all’assenza di persone e personalizzare le impostazioni per ogni stanza.
 6. In **Osservazione** controlla le proposte e i motivi delle pause in **Diagnostica**. Verifica i riscontri dei dispositivi, i profili della VMC e le protezioni meteo prima di attivare i comandi.
 
-I sensori facoltativi possono restare vuoti. Se manca un riscontro di sicurezza necessario, la manovra interessata resta bloccata. Mantieni attive le protezioni indipendenti. La presenza di Smart Comfort originale impedisce il controllo attivo di Pro. Tornare in osservazione lascia i dispositivi nella posizione attuale.
+Le nuove installazioni e gli aggiornamenti dalla versione precedente partono in **Osservazione**. Controlla in Diagnostica che ogni dispositivo sia affidato a un solo sistema di controllo. L’osservazione lascia i dispositivi nella posizione attuale. Dopo un normale riavvio, la stessa versione può riprendere il controllo già abilitato se le verifiche lo consentono. Una prova abbinata richiede un nuovo passaggio supervisionato.
+
+I campi dei sensori facoltativi possono restare vuoti. Se manca un riscontro di sicurezza necessario, la manovra interessata resta bloccata. Mantieni attive le protezioni indipendenti.
 
 ### Help shape the next release · Aiutaci a migliorare
 
