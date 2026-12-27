@@ -1,4 +1,4 @@
-Smart Comfort Pro · Public beta 0.9.3
+Smart Comfort Pro · Version 0.9.3
 Copyright © 2026 Smart Comfort Pro contributors. All rights reserved.
 
 The rights holder grants individuals a non-exclusive, free license to
@@ -11,11 +11,11 @@ Commercial use, sublicensing and redistribution require separate written
 permission. These terms preserve any rights granted by the hosting platform
 under its terms, applicable third-party licenses and mandatory law.
 
-This is experimental software. Test in monitoring mode and maintain
+Test in monitoring mode before enabling control and maintain
 independent physical and software safeguards. No warranty is provided
 to the extent permitted by applicable law.
 
-Smart Comfort Pro · Beta pubblica 0.9.3
+Smart Comfort Pro · Versione 0.9.3
 
 Il titolare autorizza gratuitamente le persone fisiche a scaricare,
 installare, usare, aggiornare e conservare copie di sicurezza di questa
@@ -26,5 +26,5 @@ Uso commerciale, sublicenza e ridistribuzione richiedono un'autorizzazione
 scritta separata. Restano salvi i diritti previsti dalle condizioni della
 piattaforma, dalle licenze di terzi e dalle norme inderogabili.
 
-Il software è sperimentale. Provarlo in osservazione e mantenere attive
+Prima di attivare i comandi, verificare il funzionamento in osservazione. Mantenere attive
 le protezioni indipendenti. Le garanzie sono escluse nei limiti di legge.
