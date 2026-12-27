@@ -1,0 +1,30 @@
+{
+  "title": "Smart Comfort Pro",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configura Smart Comfort Pro",
+        "description": "L'integrazione si avvia in osservazione. Apri Smart Comfort Pro nella barra laterale per aggiungere stanze, scegliere i sensori e impostare gli obiettivi. Il pannello è riservato agli amministratori. Prima di attivare il controllo, verifica quali dispositivi sono già gestiti da altre automazioni."
+      }
+    },
+    "abort": {
+      "already_configured": "Smart Comfort Pro è già configurato. Puoi gestire tutte le stanze dalla barra laterale."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Stato",
+        "state": {
+          "observe_only": "In osservazione",
+          "active": "Controllo attivo",
+          "sleep": "Modalità riposo",
+          "blocked": "Controllo bloccato",
+          "emergency": "Emergenza",
+          "waiting_feedback": "In attesa di riscontro",
+          "fault": "Errore"
+        }
+      }
+    }
+  }
+}

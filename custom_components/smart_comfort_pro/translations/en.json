@@ -1,0 +1,30 @@
+{
+  "title": "Smart Comfort Pro",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Smart Comfort Pro",
+        "description": "Start in monitoring mode. Open Smart Comfort Pro from the sidebar to add rooms, select sensors and set targets. Only administrators can use the panel. Check which devices are already managed by other automations before enabling control."
+      }
+    },
+    "abort": {
+      "already_configured": "Smart Comfort Pro is already configured. Manage all rooms from the sidebar."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "observe_only": "Monitoring",
+          "active": "Control active",
+          "sleep": "Rest mode",
+          "blocked": "Control blocked",
+          "emergency": "Emergency",
+          "waiting_feedback": "Waiting for device response",
+          "fault": "Error"
+        }
+      }
+    }
+  }
+}
