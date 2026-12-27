@@ -52,4 +52,7 @@ class StatusSensor(SensorEntity):
             "block_count": len(state.get("blocks", [])),
             "control_enabled": bool(state.get("enabled")),
             "sleep": bool(state.get("sleep")),
+            "legacy_observing": bool(state.get("legacy_observing")),
+            "action_pending": bool(state.get("action_pending")),
+            "rooms_blocked": sum(bool(r.get("blocks")) for r in state.get("rooms", {}).values()),
         }

@@ -1,4 +1,4 @@
-Smart Comfort Pro · Version 0.9.3
+Smart Comfort Pro · Version 1.0.1
 Copyright © 2026 Smart Comfort Pro contributors. All rights reserved.
 
 The rights holder grants individuals a non-exclusive, free license to
@@ -15,7 +15,7 @@ Test in monitoring mode before enabling control and maintain
 independent physical and software safeguards. No warranty is provided
 to the extent permitted by applicable law.
 
-Smart Comfort Pro · Versione 0.9.3
+Smart Comfort Pro · Versione 1.0.1
 
 Il titolare autorizza gratuitamente le persone fisiche a scaricare,
 installare, usare, aggiornare e conservare copie di sicurezza di questa
