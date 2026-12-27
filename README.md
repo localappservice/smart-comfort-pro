@@ -8,7 +8,7 @@ After a shower, the bathroom needs to dry out. During a long meeting, the study 
 
 [**Add to HACS**](https://my.home-assistant.io/redirect/hacs_repository/?owner=localappservice&repository=smart-comfort-pro&category=integration) · [Download 0.9.3](https://github.com/localappservice/smart-comfort-pro/releases/latest) · [Guida in italiano](#italiano) · [Feedback](https://github.com/localappservice/smart-comfort-pro/issues)
 
-**Public beta 0.9.3** · Free for personal use · English and Italian · Runs locally
+**Version 0.9.3** · Free for personal use · English and Italian · Runs locally
 
 > **Before installing** — Built and tested against the official Home Assistant Core **2026.12.3** image on **amd64 / arm64** with CPython **3.14** and musl. Check your system information before downloading. Other Python versions, 32-bit systems and glibc builds are outside this release’s tested targets.
 
@@ -70,11 +70,11 @@ Back up Home Assistant first. This is an independent community integration distr
 
 **Smart Comfort Pro controlla in autonomia l’umidità e la CO₂ stanza per stanza.** Scegli gli obiettivi e indica quali dispositivi possono intervenire. Il motore gira dentro Home Assistant. Puoi spegnere il computer usato per la configurazione.
 
-Dopo la doccia, per esempio, basta un sensore di umidità collegato all’aspiratore del bagno per richiedere l’estrazione. In uno studio con CO₂ elevata puoi affidare il ricambio alla VMC o a una finestra motorizzata. Se fuori l’aria contiene più acqua, il confronto dell’umidità assoluta aiuta a capire se aprire conviene. Con le finestre confermate chiuse, il sistema può usare un deumidificatore rispettando le pause del compressore.
+Dopo la doccia, per esempio, puoi usare un sensore di umidità e un aspiratore collegati a Home Assistant per avviare l’estrazione in bagno. In uno studio con CO₂ elevata puoi affidare il ricambio alla VMC o a una finestra motorizzata. Se fuori l’aria contiene più acqua, il confronto dell’umidità assoluta aiuta a capire se aprire conviene. Con le finestre confermate chiuse, il sistema può usare un deumidificatore rispettando le pause del compressore.
 
 ### Installazione e prima prova
 
-La beta 0.9.3 è gratuita per uso personale. Verifica di usare l’immagine ufficiale di Core **2026.12.3** su **amd64 / arm64** con Python **3.14** e musl. Fai un backup prima di installare o aggiornare.
+La versione 0.9.3 è gratuita per uso personale. Verifica di usare l’immagine ufficiale di Core **2026.12.3** su **amd64 / arm64** con Python **3.14** e musl. Fai un backup prima di installare o aggiornare.
 
 1. [Aggiungi Smart Comfort Pro ad HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=localappservice&repository=smart-comfort-pro&category=integration). In alternativa apri **HACS → ⋮ → Repository personalizzati**, inserisci `https://github.com/localappservice/smart-comfort-pro`, seleziona **Integrazione** e scarica Smart Comfort Pro.
 2. Riavvia Core. In **Impostazioni → Dispositivi e servizi → Aggiungi integrazione** cerca **Smart Comfort Pro**. Apri il pannello laterale come amministratore.
@@ -91,4 +91,4 @@ Which fan, window or sensor did you try? [Share your experience](https://github.
 
 Se Smart Comfort Pro ti è utile, lascia una **★ Star** su GitHub. Per suggerire un miglioramento, raccontaci quale stanza vuoi gestire, con quali dispositivi e quale comportamento ti aspetti. Evita dati personali e schermate della tua casa.
 
-[Personal-use license · Licenza per uso personale](LICENSE) · The interface and adapter are public. The engine is distributed as compiled modules. Its source remains private.
+[Personal-use license · Licenza per uso personale](https://github.com/localappservice/smart-comfort-pro/blob/main/LICENSE) · The interface and adapter are public. The engine is distributed as compiled modules. Its source remains private.
