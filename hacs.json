@@ -1,0 +1,7 @@
+{
+  "name": "Smart Comfort Pro",
+  "homeassistant": "2026.12.3",
+  "hide_default_branch": true,
+  "zip_release": true,
+  "filename": "smart-comfort-pro-hacs.zip"
+}
