@@ -12,6 +12,14 @@ CO₂ &nbsp;·&nbsp; Relative humidity &nbsp;·&nbsp; Absolute humidity</p>
   <a href="#italiano"><strong>Guida in italiano</strong></a>
 </p>
 
+## Video tour
+
+**English · 60 seconds** &nbsp;·&nbsp; [Guarda in italiano](#video-in-italiano)
+
+https://github.com/user-attachments/assets/601a4cac-1d20-45ea-87e4-b22b5821a945
+
+*In this simulation, the skylight opens and the fan speeds up. Watch CO₂ and humidity fall, then see why ventilation stops while the loft stays within the 20–23 °C range.*
+
 **Would opening a window actually dry the bathroom?** At 10 °C and 90% relative humidity, outside air holds about **8.5 g/m³** of water. At 22 °C and 60%, the bathroom holds about **11.6 g/m³**. In these conditions fresh air can help, even though the outdoor percentage is higher.
 
 Smart Comfort Pro compares the readings available in each room with your targets. It can use indoor and outdoor temperature and humidity to assess drying potential. A separate CO₂ target can call for fresh air even when the room is dry. Start in **Monitoring** to see what the integration would do before it sends any commands.
@@ -103,6 +111,14 @@ Put the system at rest, confirm physical positions and switch to monitoring. Bac
 Please include the Core and Pro versions and CPU architecture. GitHub issues are public. Omit names, addresses, entity IDs, credentials, map exports and unedited logs.
 
 ## Italiano
+
+### Video in italiano
+
+**Italiano · 60 secondi** &nbsp;·&nbsp; [Watch in English](#video-tour)
+
+https://github.com/user-attachments/assets/82e1d285-99e6-4263-9634-2e28c6e38dd1
+
+*Nella simulazione il lucernario si apre e la ventola accelera. Segui il calo di CO₂ e umidità e scopri dalla diagnostica perché il ricambio si ferma. La temperatura in mansarda resta tra 20 e 23 °C.*
 
 **Aprire la finestra aiuta davvero ad asciugare il bagno?** Fuori, a 10 °C e con il 90% di umidità relativa, l’aria contiene circa **8,5 g/m³** di acqua. In bagno, a 22 °C e con il 60%, ne contiene circa **11,6 g/m³**. In questo caso il ricambio può aiutare anche se fuori la percentuale è più alta.
 
