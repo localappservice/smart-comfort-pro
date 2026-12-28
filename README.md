@@ -12,6 +12,11 @@ CO₂ &nbsp;·&nbsp; Relative humidity &nbsp;·&nbsp; Absolute humidity</p>
   <a href="#italiano"><strong>Guida in italiano</strong></a>
 </p>
 
+<p align="center">
+  <a href="INSTALL.md#english"><strong>Installation &amp; setup guide</strong></a> &nbsp;·&nbsp;
+  <a href="INSTALL.md#italiano"><strong>Guida all’installazione e alla configurazione</strong></a>
+</p>
+
 ## Video tour
 
 **English · 60 seconds** &nbsp;·&nbsp; [Guarda in italiano](#video-in-italiano)
@@ -70,6 +75,8 @@ Assign windows, shutters, fans, ventilation modes or dehumidifiers. Check openin
 The engine runs inside Home Assistant. The runtime inside the **Core image** determines compatibility. Check your Core version and architecture in **Settings → System → Repairs → ⋮ → System information**.
 
 ## Install
+
+[Step-by-step guide](INSTALL.md#english) · [Set up a first room](INSTALL.md#set-up-your-first-room) · [Troubleshooting](INSTALL.md#troubleshooting)
 
 Back up Home Assistant first. Choose **one** installation method.
 
@@ -133,6 +140,8 @@ Smart Comfort Pro gestisce la qualità dell’aria stanza per stanza, direttamen
 Ogni stanza usa i sensori disponibili. Puoi scegliere gli obiettivi di ciascun dispositivo, condividere la ventilazione tra più stanze, impostare gli orari o **Sempre acceso** e aggiungere un filtro di presenza. Il termostato conserva il controllo della temperatura impostata.
 
 ### Compatibilità e installazione
+
+[Guida passo passo](INSTALL.md#italiano) · [Configura la prima stanza](INSTALL.md#configura-la-prima-stanza) · [Problemi comuni](INSTALL.md#problemi-comuni)
 
 I pacchetti sono destinati all’immagine ufficiale di **Home Assistant Core 2026.12.3** per **amd64** e **arm64**, con CPython 3.14 e musl. Per Green e Raspberry Pi verifica che il sistema sia a 64 bit e che l’ambiente corrisponda. Altre versioni di Core richiedono una verifica. I sistemi a 32 bit e glibc non sono supportati.
 
